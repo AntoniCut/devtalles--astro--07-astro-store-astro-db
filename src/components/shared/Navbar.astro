@@ -1,0 +1,72 @@
+---
+
+/*
+    *  -------------------------------------------------------------------  *
+    *  -----  Navbar.astro  --  /src/components/shared/Navbar.astro  -----  *
+    *  -------------------------------------------------------------------  *
+ */
+
+/** - `sesión y rol leídos de locals` */
+const { isLoggedIn, isAdmin } = Astro.locals;
+
+---
+
+<nav
+    class="flex justify-between px-20 py-10 items-center fixed top-0 w-full z-10 h-20"
+    style="background-color: #F9F9F9;"
+>
+    <h1 class="text-xl text-gray-800 font-bold">
+        <a href="/">AstroStore</a>
+    </h1>
+    <div class="flex items-center">
+        <ul class="flex items-center space-x-6">
+            <li class="font-semibold text-gray-700">
+                <a href="/">Home</a>
+            </li>
+            {isAdmin && (
+                <li class="font-semibold text-gray-700">
+                    <a href="/admin/dashboard">Admin</a>
+                </li>
+            )}
+
+            {!isLoggedIn ? (
+                <li class="font-semibold text-gray-700">
+                    <a href="/login">Ingresar</a>
+                </li>
+            ) : (
+                <li id="logout" class="font-semibold text-gray-700">
+                    <a href="#">Salir</a>
+                </li>
+            )}
+        </ul>
+    </div>
+</nav>
+<script>
+    /**
+     * -------------------------------
+     * -----  `prepareNavbar()`  -----
+     * -------------------------------
+     * - engancha el enlace de salir en cada carga del router
+     */
+    const prepareNavbar = (): void => {
+        /** - `enlace de salir, si la sesión está abierta` */
+        const logoutElem = document.querySelector(
+            "#logout",
+        ) as HTMLAnchorElement | null;
+
+        //  -----  si el enlace existe, volver al inicio al pulsarlo  -----
+        if (logoutElem) {
+            //  -----  escuchar el click de salir  -----
+            logoutElem.addEventListener("click", (event) => {
+                //  -----  evitar que el enlace recargue con el hash  -----
+                event.preventDefault();
+
+                //  -----  volver al inicio  -----
+                window.location.href = "/";
+            });
+        }
+    };
+
+    //  -----  preparar la barra en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareNavbar);
+</script>

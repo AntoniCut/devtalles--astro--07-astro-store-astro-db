@@ -1,0 +1,55 @@
+/*
+    *  -----------------------------------------  *
+    *  -----  env.d.ts  --  /src/env.d.ts  -----  *
+    *  -----------------------------------------  *
+ */
+
+/// <reference path="../.astro/types.d.ts" />
+/// <reference path="../.astro/db-types.d.ts" />
+/// <reference path="../.astro/actions.d.ts" />
+/// <reference types="astro/client" />
+
+
+
+/**
+ * ----------------------------------
+ * -----  interface  -  `User`  -----
+ * ----------------------------------
+ * - `usuario publicado en locals`
+ */
+interface User {
+
+    /** - `nombre visible` */
+    name: string;
+
+    /** - `correo de la cuenta` */
+    email: string;
+}
+
+
+
+declare namespace App {
+
+
+
+    /**
+     * ------------------------------------
+     * -----  interface  -  `Locals`  -----
+     * ------------------------------------
+     * - `estado de la sesión en cada request`
+     */
+    interface Locals {
+
+        /** - `true cuando hay sesión` */
+        isLoggedIn: boolean;
+
+        /** - `true cuando el rol es admin` */
+        isAdmin: boolean;
+
+        /** - `usuario de la sesión, o null` */
+        user: User | null;
+    }
+
+
+
+}

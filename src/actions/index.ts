@@ -1,0 +1,22 @@
+/*
+    *  -------------------------------------------------  *
+    *  -----  index.ts  --  /src/actions/index.ts  -----  *
+    *  -------------------------------------------------  *
+ */
+
+import { loginUser } from "@/src/actions/auth/login.action";
+import { logout } from "@/src/actions/auth/logout.action";
+import { registerUser } from "@/src/actions/auth/register.action";
+
+
+/**
+ * -------------------------
+ * -----  `server {}`  -----
+ * -------------------------
+ * - Acciones de autenticación registradas en el servidor.
+ */
+export const server = {
+    loginUser,
+    logout,
+    registerUser,
+};

@@ -1,0 +1,90 @@
+---
+
+/*
+    *  -----------------------------------------------------------------  *
+    *  -----  AuthLayout.astro  --  /src/layouts/AuthLayout.astro  -----  *
+    *  -----------------------------------------------------------------  *
+ */
+
+import { ClientRouter } from "astro:transitions";
+import "@/src/styles/global.css";
+
+
+
+/**
+ * -----------------------------------
+ * -----  interface  -  `Props`  -----
+ * -----------------------------------
+ * - `propiedades del layout de autenticación`
+ */
+interface Props {
+
+    /** - `título de la pestaña` */
+    title?: string;
+
+    /** - `título grande junto al icono` */
+    titleAuth?: string;
+
+    /** - `texto bajo el título grande` */
+    descriptionAuth?: string;
+}
+
+
+
+/** - `textos del layout, con valor por defecto` */
+const {
+    title = "Auth",
+    titleAuth = "Auth",
+    descriptionAuth = "Please sign in to your account.",
+} = Astro.props;
+
+---
+
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <link rel="icon" type="image/svg+xml" href="/astro-store.svg" />
+        <meta name="generator" content={Astro.generator} />
+        <title>{title}</title>
+        <ClientRouter />
+    </head>
+
+    <body>
+        <link
+            href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css"
+            rel="stylesheet"
+        />
+
+        <div
+            class="relative flex min-h-screen flex-col items-center justify-center bg-cover bg-center bg-no-repeat p-4 sm:p-6"
+            style="background-image: url(https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?ixlib=rb-1.2.1&amp;ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&amp;auto=format&amp;fit=crop&amp;w=1951&amp;q=80);"
+        >
+            <div class="absolute inset-0 z-0 bg-gradient-to-b from-green-500 to-green-400 opacity-75 pointer-events-none"></div>
+
+            <div class="relative z-10 flex w-full flex-col items-center justify-center gap-8 sm:gap-12 lg:flex-row">
+                <div class="hidden w-full max-w-md flex-col text-white lg:flex">
+                    <img
+                        src="/astro-store.svg"
+                        class="mb-3"
+                        alt="Astro Store"
+                    />
+                    <h1 class="mb-3 text-5xl font-bold">{titleAuth}</h1>
+                    <p class="pr-3">{descriptionAuth}</p>
+                </div>
+
+                <slot />
+            </div>
+        </div>
+    </body>
+</html>
+
+<style>
+    html,
+    body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+    }
+</style>

@@ -1,0 +1,243 @@
+---
+
+/*
+    *  -----------------------------------------------------------  *
+    *  -----  register.astro  --  /src/pages/register.astro  -----  *
+    *  -----------------------------------------------------------  *
+ */
+
+import AuthLayout from "@/src/layouts/AuthLayout.astro";
+
+
+/** - `valor de la cookie 'email'` */
+const email = Astro.cookies.get("email")?.value ?? "";
+
+/** - `true si la cookie de email tiene valor` */
+const rememberMe = !!email;
+
+---
+
+<AuthLayout
+    title="Register"
+    titleAuth="Register"
+    descriptionAuth="Please register to your account."
+>
+    <div class="flex w-full max-w-md justify-center self-center z-10">
+        <form class="w-full rounded-2xl bg-white p-6 sm:p-12">
+            <header class="mb-4">
+                <h3 class="font-semibold text-2xl text-gray-800">Register</h3>
+                <p class="text-gray-500">Please register to your account.</p>
+            </header>
+
+            <div class="space-y-5">
+                <div class="space-y-2">
+                    <label
+                        for="name"
+                        class="text-sm font-medium text-gray-700 tracking-wide"
+                    >
+                        Nombre
+                    </label>
+
+                    <input
+                        id="name"
+                        name="name"
+                        class="w-full text-base px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-400"
+                        type="text"
+                        autocomplete="name"
+                        placeholder="Tu nombre..."
+                    />
+                </div>
+
+                <div class="space-y-2">
+                    <label
+                        for="email"
+                        class="text-sm font-medium text-gray-700 tracking-wide"
+                    >
+                        Email
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        class="w-full text-base px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-400"
+                        type="email"
+                        autocomplete="email"
+                        placeholder="mail@gmail.com"
+                        value={email}
+                    />
+                </div>
+
+                <div class="space-y-2">
+                    <label
+                        for="password"
+                        class="mb-5 text-sm font-medium text-gray-700 tracking-wide"
+                    >
+                        Password
+                    </label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        class="w-full content-center text-base px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-400"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Enter your password"
+                    />
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input
+                            id="rememberMe"
+                            name="remember_me"
+                            type="checkbox"
+                            checked={rememberMe}
+                            class="h-4 w-4 bg-blue-500 focus:ring-blue-400 border-gray-300 rounded"
+                        />
+
+                        <label
+                            for="rememberMe"
+                            class="ml-2 block text-sm text-gray-800"
+                        >
+                            Recuerdame
+                        </label>
+                    </div>
+
+                    <div class="text-sm ml-10">
+                        <a
+                            href="/login"
+                            class="text-green-400 hover:text-green-500"
+                        >
+                            ¿Ya tienes una cuenta? Inicia sesión
+                        </a>
+                    </div>
+                </div>
+
+                <p
+                    id="formFeedback"
+                    class="text-sm text-center min-h-5"
+                    role="status"
+                ></p>
+
+                <div>
+                    <button
+                        id="btnSubmit"
+                        type="submit"
+                        class="disabled:bg-gray-300 disabled:cursor-not-allowed w-full flex justify-center bg-green-400 hover:bg-green-500 text-gray-100 p-3 rounded-full tracking-wide font-semibold shadow-lg cursor-pointer transition ease-in duration-500"
+                    >
+                        Ingresar
+                    </button>
+                </div>
+            </div>
+
+            <footer class="pt-5 text-center text-gray-400 text-xs">
+                <span>
+                    Copyright © 2021-{new Date().getFullYear()}
+                    <a
+                        href="https://codepen.io/uidesignhub"
+                        rel=""
+                        target="_blank"
+                        title="Ajimon"
+                        class="text-green hover:text-green-500"
+                    >
+                        AJI
+                    </a>
+                </span>
+            </footer>
+        </form>
+    </div>
+</AuthLayout>
+
+<script>
+    import { actions } from "astro:actions";
+
+    import Swal from "sweetalert2";
+
+    /**
+     * -------------------------------------
+     * -----  `prepareRegisterForm()`  -----
+     * -------------------------------------
+     * - prepara el formulario de registro en cada carga del router
+     */
+    const prepareRegisterForm = (): void => {
+        /** - `campo de nombre, propio del registro` */
+        const nameField = document.getElementById("name");
+
+        /** - `formulario de registro` */
+        const form = document.querySelector("form") as HTMLFormElement | null;
+
+        /** - `botón de registro` */
+        const btnSubmit = document.getElementById(
+            "btnSubmit",
+        ) as HTMLButtonElement | null;
+
+        /** - `mensaje de resultado del formulario` */
+        const formFeedback = document.getElementById(
+            "formFeedback",
+        ) as HTMLParagraphElement | null;
+
+        //  -----  si no es la página de registro, no enganchar el formulario  -----
+        if (!nameField || !form || !btnSubmit || !formFeedback) {
+            //  -----  salir porque el formulario de registro no está en el DOM  -----
+            return;
+        }
+
+        //  -----  escuchar el envío del formulario  -----
+        form.addEventListener("submit", async (event) => {
+            //  -----  evitar el envío nativo del formulario  -----
+            event.preventDefault();
+
+            //  -----  limpiar el mensaje anterior  -----
+            formFeedback.textContent = "";
+
+            //  -----  deshabilitar el botón mientras responde la acción  -----
+            btnSubmit.setAttribute("disabled", "disabled");
+
+            /** - `datos del formulario` */
+            const formData = new FormData(form);
+
+            /** - `resultado de la acción de registro` */
+            const { error } = await actions.registerUser(formData);
+
+            //  -----  si la validación falla, avisar y rehabilitar  -----
+            if (error) {
+                //  -----  mostrar el error de la acción  -----
+                Swal.fire({
+                    icon: "error",
+                    title: "Credenciales no son correctas",
+                    text: error.message,
+                });
+
+                //  -----  marcar el mensaje como error  -----
+                formFeedback.classList.add("text-red-500");
+
+                //  -----  quitar el color de éxito  -----
+                formFeedback.classList.remove("text-green-600");
+
+                //  -----  mostrar el error bajo el formulario  -----
+                formFeedback.textContent = error.message;
+
+                //  -----  habilitar de nuevo el botón  -----
+                btnSubmit.removeAttribute("disabled");
+
+                //  -----  no seguir  -----
+                return;
+            }
+
+            //  -----  marcar el mensaje como éxito  -----
+            formFeedback.classList.add("text-green-600");
+
+            //  -----  quitar el color de error  -----
+            formFeedback.classList.remove("text-red-500");
+
+            //  -----  confirmar el registro  -----
+            formFeedback.textContent = "Registro enviado";
+
+            //  -----  ir a la página protegida  -----
+            window.location.replace("/protected");
+        });
+    };
+
+    //  -----  preparar el formulario en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareRegisterForm);
+</script>

@@ -1,0 +1,282 @@
+---
+
+/*
+    *  -----------------------------------------------------  *
+    *  -----  login.astro  --  /src/pages/login.astro  -----  *
+    *  -----------------------------------------------------  *
+ */
+
+import AuthLayout from "@/src/layouts/AuthLayout.astro";
+
+
+/** - `valor de la cookie 'email'` */
+const email = Astro.cookies.get("email")?.value ?? "";
+
+/** - `true si la cookie de email tiene valor` */
+const rememberMe = !!email;
+
+---
+
+<AuthLayout
+    title="Login"
+    titleAuth="Login"
+    descriptionAuth="Please sign in to your account."
+>
+    <div class="flex w-full max-w-md justify-center self-center z-10">
+        <form method="post" class="w-full rounded-2xl bg-white p-6 sm:p-12">
+            <header class="mb-4">
+                <h3 class="font-semibold text-2xl text-gray-800">Login</h3>
+                <p class="text-gray-500">Please sign in to your account.</p>
+            </header>
+
+            <div class="space-y-5">
+                <div class="space-y-2">
+                    <label
+                        for="email"
+                        class="text-sm font-medium text-gray-700 tracking-wide"
+                    >
+                        Email
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        class="w-full text-base px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-400"
+                        type="email"
+                        autocomplete="email"
+                        placeholder="mail@gmail.com"
+                        value={email}
+                    />
+                </div>
+
+                <div class="space-y-2">
+                    <label
+                        for="password"
+                        class="mb-5 text-sm font-medium text-gray-700 tracking-wide"
+                    >
+                        Password
+                    </label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        class="w-full content-center text-base px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-green-400"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                    />
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input
+                            id="rememberMe"
+                            name="remember_me"
+                            type="checkbox"
+                            checked={rememberMe}
+                            class="h-4 w-4 bg-blue-500 focus:ring-blue-400 border-gray-300 rounded"
+                        />
+
+                        <label
+                            for="rememberMe"
+                            class="ml-2 block text-sm text-gray-800"
+                        >
+                            Recuerdame
+                        </label>
+                    </div>
+
+                    <div class="text-sm ml-10">
+                        <a
+                            href="/register"
+                            class="text-green-400 hover:text-green-500"
+                        >
+                            ¿No tienes una cuenta? Regístrate
+                        </a>
+                    </div>
+                </div>
+
+                <p
+                    id="formFeedback"
+                    class="text-sm text-center min-h-5"
+                    role="status"
+                ></p>
+
+                <div class="flex flex-col gap-4">
+                    <button
+                        id="btnSubmit"
+                        type="submit"
+                        class="disabled:bg-gray-300 disabled:cursor-not-allowed w-full flex justify-center bg-green-400 hover:bg-green-500 text-gray-100 p-3 rounded-full tracking-wide font-semibold shadow-lg cursor-pointer transition ease-in duration-500"
+                    >
+                        Ingresar
+                    </button>
+
+                    <button
+                        id="btnGoogle"
+                        type="button"
+                        class="disabled:bg-gray-300 disabled:cursor-not-allowed w-full flex justify-center bg-red-400 hover:bg-red-500 text-gray-100 p-3 rounded-full tracking-wide font-semibold shadow-lg cursor-pointer transition ease-in duration-500"
+                    >
+                        Ingresar con Google
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-5 text-center text-gray-400 text-xs">
+                <span>
+                    Copyright © 2021-{new Date().getFullYear()}
+                    <a
+                        href="https://codepen.io/uidesignhub"
+                        rel=""
+                        target="_blank"
+                        title="Ajimon"
+                        class="text-green hover:text-green-500"
+                    >
+                        AJI
+                    </a>
+                </span>
+            </div>
+        </form>
+    </div>
+</AuthLayout>
+
+<script>
+    import { actions } from "astro:actions";
+
+    import Swal from "sweetalert2";
+
+    /**
+     * ----------------------------------
+     * -----  `prepareLoginForm()`  -----
+     * ----------------------------------
+     * - prepara el formulario de login en cada carga del router
+     */
+    const prepareLoginForm = (): void => {
+        /** - `formulario de ingreso` */
+        const form = document.querySelector("form") as HTMLFormElement | null;
+
+        /** - `botón de ingresar` */
+        const btnSubmit = document.getElementById(
+            "btnSubmit",
+        ) as HTMLButtonElement | null;
+
+        /** - `botón de google` */
+        const btnGoogle = document.getElementById(
+            "btnGoogle",
+        ) as HTMLButtonElement | null;
+
+        /** - `mensaje de resultado del formulario` */
+        const formFeedback = document.getElementById(
+            "formFeedback",
+        ) as HTMLParagraphElement | null;
+
+        //  -----  si no es la página de login, no enganchar el formulario  -----
+        if (!form || !btnSubmit || !btnGoogle || !formFeedback) {
+            //  -----  salir porque el formulario de login no está en el DOM  -----
+            return;
+        }
+
+        //  -----  escuchar el envío del formulario  -----
+        form.addEventListener("submit", async (event) => {
+            //  -----  evitar el envío nativo del formulario  -----
+            event.preventDefault();
+
+            //  -----  limpiar el mensaje anterior  -----
+            formFeedback.textContent = "";
+
+            //  -----  deshabilitar el botón mientras responde la acción  -----
+            btnSubmit.setAttribute("disabled", "disabled");
+
+            /** - `datos del formulario` */
+            const formData = new FormData(form);
+
+            /** - `resultado de la acción de ingreso` */
+            const { error } = await actions.loginUser(formData);
+
+            //  -----  si la validación falla, avisar y rehabilitar  -----
+            if (error) {
+                //  -----  mostrar el error de la acción  -----
+                Swal.fire({
+                    icon: "error",
+                    title: "Error al ingresar",
+                    text: error.message,
+                });
+
+                //  -----  marcar el mensaje como error  -----
+                formFeedback.classList.add("text-red-500");
+
+                //  -----  quitar el color de éxito  -----
+                formFeedback.classList.remove("text-green-600");
+
+                //  -----  mostrar el error bajo el formulario  -----
+                formFeedback.textContent = error.message;
+
+                //  -----  habilitar de nuevo el botón  -----
+                btnSubmit.removeAttribute("disabled");
+
+                //  -----  no seguir  -----
+                return;
+            }
+
+            //  -----  todavía no hay sesión, así que el ingreso no se confirma  -----
+            Swal.fire({
+                icon: "error",
+                title: "Error al ingresar",
+                text: "Usuario / Contraseña no son correctos",
+            });
+
+            //  -----  marcar el mensaje como error  -----
+            formFeedback.classList.add("text-red-500");
+
+            //  -----  quitar el color de éxito  -----
+            formFeedback.classList.remove("text-green-600");
+
+            //  -----  mostrar el error bajo el formulario  -----
+            formFeedback.textContent = "Usuario / Contraseña no son correctos";
+
+            //  -----  habilitar de nuevo el botón  -----
+            btnSubmit.removeAttribute("disabled");
+        });
+
+        //  -----  escuchar el click de google  -----
+        btnGoogle.addEventListener("click", async () => {
+            //  -----  limpiar el mensaje anterior  -----
+            formFeedback.textContent = "";
+
+            //  -----  deshabilitar el botón mientras no hay proveedor  -----
+            btnGoogle.setAttribute("disabled", "disabled");
+
+            //  -----  intentar el ingreso con google  -----
+            try {
+                //  -----  avisar que google todavía no está conectado  -----
+                Swal.fire({
+                    icon: "error",
+                    title: "Error al ingresar",
+                    text: "error.message",
+                });
+
+                //  -----  marcar el mensaje como error  -----
+                formFeedback.classList.add("text-red-500");
+
+                //  -----  quitar el color de éxito  -----
+                formFeedback.classList.remove("text-green-600");
+
+                //  -----  mostrar el error bajo el formulario  -----
+                formFeedback.textContent = "error.message";
+
+                //  -----  habilitar de nuevo el botón  -----
+                btnGoogle.removeAttribute("disabled");
+
+                //  -----  no seguir  -----
+                return;
+            } catch (error) {
+                //  -----  dejar el error en la consola  -----
+                console.log(error);
+
+                //  -----  habilitar de nuevo el botón  -----
+                btnGoogle.removeAttribute("disabled");
+            }
+        });
+    };
+
+    //  -----  preparar el formulario en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareLoginForm);
+</script>

@@ -1,0 +1,32 @@
+{
+  "name": "07-astro-store-astro-db",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev --background --open",
+    "stop": "astro dev stop",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "format": "prettier --write \"**/*.{js,ts,astro,mjs}\" && node scripts/post-prettier-style.mjs"
+  },
+  "dependencies": {
+    "@astrojs/db": "^0.21.3",
+    "@astrojs/netlify": "^7.0.13",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "6.4.8",
+    "bcryptjs": "^3.0.3",
+    "sweetalert2": "^11.26.26",
+    "tailwindcss": "^4.3.5",
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/uuid": "^11.0.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2"
+  }
+}

@@ -1,0 +1,50 @@
+---
+
+/*
+    *  ---------------------------------------------------------  *
+    *  -----  Layout.astro  --  /src/layouts/Layout.astro  -----  *
+    *  ---------------------------------------------------------  *
+ */
+
+import { ClientRouter } from "astro:transitions";
+import "@/src/styles/global.css";
+import Navbar from "@/src/components/shared/Navbar.astro";
+
+
+
+/**
+ * -----------------------------------
+ * -----  interface  -  `Props`  -----
+ * -----------------------------------
+ * - `propiedades del layout principal`
+ */
+interface Props {
+
+    /** - `título de la pestaña` */
+    title?: string;
+}
+
+
+
+/** - `título de la página, con valor por defecto` */
+const { title = "Astro Store" } = Astro.props;
+
+---
+
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/astro-store.svg" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <title>{title}</title>
+        <ClientRouter />
+    </head>
+    <body>
+        <Navbar />
+
+        <main class="container m-auto max-w-5xl px-5 mt-20">
+            <slot />
+        </main>
+    </body>
+</html>
