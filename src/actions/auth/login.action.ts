@@ -1,11 +1,12 @@
 /*
- *  --------------------------------------------------------------------  *
- *  -----  login.action.ts  --  /src/actions/auth/login.action.ts  -----  *
- *  --------------------------------------------------------------------  *
+    *  --------------------------------------------------------------------  *
+    *  -----  login.action.ts  --  /src/actions/auth/login.action.ts  -----  *
+    *  --------------------------------------------------------------------  *
  */
 
 import { defineAction } from "astro:actions";
 import { z } from "astro/zod";
+
 
 /**
  * ----------------------------
@@ -27,9 +28,11 @@ export const loginUser = defineAction({
 
     //  -----  aceptar el ingreso sin crear sesión todavía  -----
     handler: async () => {
+
         //  -----  devolver que el formulario llegó  -----
         return {
             ok: true,
         };
+
     },
 });

@@ -1,11 +1,12 @@
 /*
- *  --------------------------------------------------------------------------  *
- *  -----  register.action.ts  --  /src/actions/auth/register.action.ts  -----  *
- *  --------------------------------------------------------------------------  *
+    *  --------------------------------------------------------------------------  *
+    *  -----  register.action.ts  --  /src/actions/auth/register.action.ts  -----  *
+    *  --------------------------------------------------------------------------  *
  */
 
 import { defineAction } from "astro:actions";
 import { z } from "astro/zod";
+
 
 /**
  * -------------------------------
@@ -30,9 +31,11 @@ export const registerUser = defineAction({
 
     //  -----  aceptar el registro sin guardar el usuario todavía  -----
     handler: async () => {
+
         //  -----  devolver que el formulario llegó  -----
         return {
             ok: true,
         };
+
     },
 });

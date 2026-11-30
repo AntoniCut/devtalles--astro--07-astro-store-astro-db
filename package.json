@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev --background --open",
-    "stop": "astro dev stop",
+    "stop": "node scripts/stop-dev.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
