@@ -24,6 +24,7 @@ import bcrypt from "bcryptjs";
 
 //  -----  exportar la configuración de auth.js  -----
 export default defineConfig({
+
     providers: [
         // TODO: incorporar proveedores de terceros
         // GitHub({
@@ -86,4 +87,5 @@ export default defineConfig({
             },
         }),
     ],
+
 });

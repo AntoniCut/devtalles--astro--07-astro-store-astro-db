@@ -52,6 +52,7 @@ const { isLoggedIn, isAdmin } = Astro.locals;
      * - engancha el enlace de salir en cada carga del router
      */
     const prepareNavbar = (): void => {
+
         /** - `enlace de salir, si la sesión está abierta` */
         const logoutElem = document.querySelector(
             "#logout",
@@ -61,13 +62,16 @@ const { isLoggedIn, isAdmin } = Astro.locals;
         if (logoutElem) {
             //  -----  escuchar el click de salir  -----
             logoutElem.addEventListener("click", (event) => {
+
                 //  -----  evitar que el enlace recargue con el hash  -----
                 event.preventDefault();
 
                 //  -----  volver al inicio  -----
                 window.location.href = "/";
+
             });
         }
+
     };
 
     //  -----  preparar la barra en cada carga del router  -----

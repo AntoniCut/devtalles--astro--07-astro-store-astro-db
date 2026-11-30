@@ -152,6 +152,7 @@ const rememberMe = !!email;
      * - prepara el formulario de login en cada carga del router
      */
     const prepareLoginForm = (): void => {
+
         /** - `formulario de ingreso` */
         const form = document.querySelector("form") as HTMLFormElement | null;
 
@@ -178,6 +179,7 @@ const rememberMe = !!email;
 
         //  -----  escuchar el envío del formulario  -----
         form.addEventListener("submit", async (event) => {
+
             //  -----  evitar el envío nativo del formulario  -----
             event.preventDefault();
 
@@ -235,10 +237,12 @@ const rememberMe = !!email;
 
             //  -----  ir al inicio cuando el ingreso es válido  -----
             window.location.replace("/");
+
         });
 
         //  -----  escuchar el click de google  -----
         btnGoogle.addEventListener("click", async () => {
+
             //  -----  limpiar el mensaje anterior  -----
             formFeedback.textContent = "";
 
@@ -275,7 +279,9 @@ const rememberMe = !!email;
                 //  -----  habilitar de nuevo el botón  -----
                 btnGoogle.removeAttribute("disabled");
             }
+
         });
+
     };
 
     //  -----  preparar el formulario en cada carga del router  -----

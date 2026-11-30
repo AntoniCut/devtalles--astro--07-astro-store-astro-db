@@ -1402,7 +1402,7 @@ function fixDeclarationSpacing(source) {
  * --------------------------------------------------
  * -----  `fixLeadingBlankInFunctions(source)`  -----
  * --------------------------------------------------
- * Deja una línea en blanco al inicio y al final del cuerpo de cada función.
+ * Deja una línea en blanco al inicio y al final de cada función, defineAction y defineConfig.
  * @param {string} source - Contenido del archivo.
  * @returns {string} - Contenido con la línea en blanco inicial de cada función.
  */
@@ -1451,6 +1451,9 @@ function fixLeadingBlankInFunctions(source) {
 
     /** @type {boolean} - `true si la siguiente llave a nivel de sentencia abre un function` */
     let expectFunctionBrace = false;
+
+    /** @type {boolean} - `true si la siguiente llave abre defineAction o defineConfig` */
+    let expectConfigBrace = false;
 
     //  -----  recorrer el archivo  -----
     while (cursor < source.length) {
@@ -1642,11 +1645,33 @@ function fixLeadingBlankInFunctions(source) {
             continue;
         }
 
+        //  -----  marcar el objeto de defineAction o defineConfig  -----
+        if (
+            (source.startsWith("defineAction", cursor) ||
+                source.startsWith("defineConfig", cursor)) &&
+            !/[A-Za-z0-9_$]/.test(source[cursor - 1] ?? "")
+        ) {
+            /** @type {number} - `largo del nombre detectado` */
+            const nameLength = source.startsWith("defineAction", cursor)
+                ? "defineAction".length
+                : "defineConfig".length;
+
+            //  -----  el nombre termina en un límite de identificador  -----
+            if (!/[A-Za-z0-9_$]/.test(source[cursor + nameLength] ?? "")) {
+                expectConfigBrace = true;
+                cursor += nameLength;
+
+                //  -----  seguir después del nombre  -----
+                continue;
+            }
+        }
+
         //  -----  llave que puede abrir un cuerpo de función  -----
         if (char === "{") {
             /** @type {boolean} - `true si esta llave abre el cuerpo de una función` */
             const opensFunction =
                 expectArrowBrace ||
+                expectConfigBrace ||
                 (expectFunctionBrace &&
                     parenDepth === 0 &&
                     bracketDepth === 0 &&
@@ -1665,6 +1690,11 @@ function fixLeadingBlankInFunctions(source) {
             //  -----  consumir la llave de la flecha  -----
             if (opensFunction && expectArrowBrace) {
                 expectArrowBrace = false;
+            }
+
+            //  -----  consumir la llave de defineAction o defineConfig  -----
+            if (opensFunction && expectConfigBrace) {
+                expectConfigBrace = false;
             }
 
             //  -----  insertar el salto si el cuerpo ya tiene instrucciones  -----
@@ -1715,6 +1745,11 @@ function fixLeadingBlankInFunctions(source) {
         //  -----  un token distinto de la llave anula la flecha pendiente  -----
         if (!/\s/.test(char) && expectArrowBrace) {
             expectArrowBrace = false;
+        }
+
+        //  -----  un token distinto del paréntesis anula el objeto pendiente  -----
+        if (!/\s/.test(char) && char !== "(" && expectConfigBrace) {
+            expectConfigBrace = false;
         }
 
         //  -----  abrir paréntesis  -----
@@ -2025,6 +2060,146 @@ function fixInterfaceMargins(source) {
 }
 
 /**
+ * ------------------------------------------
+ * -----  `isDescriptionComment(line)`  -----
+ * ------------------------------------------
+ * Indica si la línea es un comentario que describe la instrucción siguiente.
+ * @param {string} line - Línea del archivo.
+ * @returns {boolean} - True si la línea es un comentario descriptivo.
+ */
+function isDescriptionComment(line) {
+    /** @type {string} - `línea sin sangría` */
+    const trimmed = line.trim();
+
+    //  -----  comentario de variable en una sola línea  -----
+    if (trimmed.startsWith("/**") && trimmed.endsWith("*/")) {
+        //  -----  la línea documenta la instrucción de abajo  -----
+        return true;
+    }
+
+    //  -----  comentario de instrucción con cinco guiones  -----
+    if (/^\/\/\s*-----/.test(trimmed)) {
+        //  -----  la línea documenta la instrucción de abajo  -----
+        return true;
+    }
+
+    //  -----  la línea no es un comentario descriptivo  -----
+    return false;
+}
+
+/**
+ * -----------------------------------
+ * -----  `isCommentLine(line)`  -----
+ * -----------------------------------
+ * Indica si la línea pertenece a un comentario.
+ * @param {string} line - Línea del archivo.
+ * @returns {boolean} - True si la línea es un comentario.
+ */
+function isCommentLine(line) {
+    /** @type {string} - `línea sin sangría` */
+    const trimmed = line.trim();
+
+    //  -----  comentario de línea, de bloque o continuación de banner  -----
+    return (
+        trimmed.startsWith("//") ||
+        trimmed.startsWith("/*") ||
+        trimmed.startsWith("*") ||
+        trimmed.startsWith("*/")
+    );
+}
+
+/**
+ * --------------------------------------------------------
+ * -----  `fixBlankAfterDescriptionComment(content)`  -----
+ * --------------------------------------------------------
+ * Pega el comentario descriptivo a la instrucción, sin línea en blanco.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con el comentario pegado a la instrucción.
+ */
+function fixBlankAfterDescriptionComment(content) {
+    /** @type {string[]} - `contenido del archivo dividido por líneas` */
+    const lines = content.split("\n");
+
+    /** @type {string[]} - `líneas acumuladas del resultado formateado` */
+    const result = [];
+
+    //  -----  recorrer cada línea del archivo  -----
+    for (
+        /** @type {number} */ let index = 0;
+        index < lines.length;
+        index += 1
+    ) {
+        /** @type {string} - `línea actual` */
+        const line = lines[index];
+
+        //  -----  una línea en blanco puede separar el comentario de la instrucción  -----
+        if (line.trim() === "" && result.length > 0) {
+            /** @type {string} - `última línea ya conservada` */
+            const previousLine = result[result.length - 1];
+
+            //  -----  el comentario descriptivo no lleva espacio antes de la instrucción  -----
+            if (isDescriptionComment(previousLine)) {
+                /** @type {number} - `índice de la siguiente línea con texto` */
+                let lookAhead = index + 1;
+
+                //  -----  saltar el resto de líneas en blanco  -----
+                while (
+                    lookAhead < lines.length &&
+                    lines[lookAhead].trim() === ""
+                ) {
+                    lookAhead += 1;
+                }
+
+                /** @type {string | undefined} - `siguiente línea con texto` */
+                const upcomingLine = lines[lookAhead];
+
+                //  -----  la instrucción va pegada al comentario  -----
+                if (
+                    upcomingLine !== undefined &&
+                    !isCommentLine(upcomingLine)
+                ) {
+                    //  -----  descartar la línea en blanco  -----
+                    continue;
+                }
+            }
+        }
+
+        //  -----  conservar la línea  -----
+        result.push(line);
+    }
+
+    //  -----  unir líneas y devolver el contenido  -----
+    return result.join("\n");
+}
+
+/**
+ * ---------------------------------------------------
+ * -----  `fixAstroScriptLeadingBlank(content)`  -----
+ * ---------------------------------------------------
+ * Deja una línea en blanco al abrir cada función y cada listener del script.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con el salto inicial en las funciones del script.
+ */
+function fixAstroScriptLeadingBlank(content) {
+
+    //  -----  aplicar el salto inicial dentro de cada etiqueta script  -----
+    return content.replace(
+        /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
+        (
+            /** @type {string} */ _match,
+            /** @type {string} */ attrs,
+            /** @type {string} */ body,
+        ) => {
+
+            //  -----  reconstruir el script con el salto de las funciones  -----
+            return `<script${attrs}>${fixLeadingBlankInFunctions(body)}</script>`;
+
+        },
+    );
+
+}
+
+/**
  * ----------------------------------------------------
  * -----  `applyProjectStyle(content, filePath)`  -----
  * ----------------------------------------------------
@@ -2063,6 +2238,8 @@ function applyProjectStyle(content, filePath) {
 
             },
         );
+        //  -----  dejar el salto inicial en las funciones y listeners del script  -----
+        formatted = fixAstroScriptLeadingBlank(formatted);
     }
     //  -----  separar variables y funciones en js, mjs y ts  -----
     else {
@@ -2072,6 +2249,9 @@ function applyProjectStyle(content, filePath) {
             ),
         );
     }
+
+    //  -----  pegar el comentario descriptivo a la instrucción  -----
+    formatted = fixBlankAfterDescriptionComment(formatted);
 
     //  -----  devolver contenido con estilo del proyecto  -----
     return formatted;

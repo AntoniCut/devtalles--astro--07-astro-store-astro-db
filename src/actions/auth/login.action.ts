@@ -15,6 +15,7 @@ import { z } from "astro/zod";
  * - Recibe el formulario de ingreso y confirma que llegó.
  */
 export const loginUser = defineAction({
+
     accept: "form",
 
     //  -----  validar correo y contraseña  -----
@@ -35,4 +36,5 @@ export const loginUser = defineAction({
         };
 
     },
+
 });

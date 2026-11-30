@@ -160,6 +160,7 @@ const rememberMe = !!email;
      * - prepara el formulario de registro en cada carga del router
      */
     const prepareRegisterForm = (): void => {
+
         /** - `campo de nombre, propio del registro` */
         const nameField = document.getElementById("name");
 
@@ -184,6 +185,7 @@ const rememberMe = !!email;
 
         //  -----  escuchar el envío del formulario  -----
         form.addEventListener("submit", async (event) => {
+
             //  -----  evitar el envío nativo del formulario  -----
             event.preventDefault();
 
@@ -235,7 +237,9 @@ const rememberMe = !!email;
 
             //  -----  ir a la página protegida  -----
             window.location.replace("/protected");
+
         });
+
     };
 
     //  -----  preparar el formulario en cada carga del router  -----

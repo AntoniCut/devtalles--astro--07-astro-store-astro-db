@@ -18,6 +18,7 @@ import auth from "auth-astro";
 
 //  -----  exportar la configuración de astro  -----
 export default defineConfig({
+
     output: "server",
 
     adapter: netlify(),
@@ -27,4 +28,5 @@ export default defineConfig({
     vite: {
         plugins: [tailwindcss()],
     },
+
 });
