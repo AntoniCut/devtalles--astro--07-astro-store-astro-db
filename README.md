@@ -17,7 +17,7 @@ Tienda en Astro con render en el servidor. Hoy tiene la interfaz de acceso, la b
 | Base | Astro DB con `Role` y `User`. El seed carga un admin y un usuario, con la contraseña hasheada. |
 | Formularios | Validan email y contraseña. Si el login es válido, vuelve a `/`. No consultan la base ni crean sesión. |
 | Middleware | Deja `isLoggedIn` y `isAdmin` en falso. La cabecera muestra "Ingresar". `/dashboard` vuelve al inicio. |
-| Auth.js | `auth-astro` está integrado. `auth.config.ts` no tiene proveedores activos. `/api/auth/session` responde `null`. |
+| Auth.js | Proveedor de credenciales en `auth.config.ts`. Compara el correo y el hash en Astro DB y deja fuera la contraseña. El formulario de la página todavía no llama a `signIn`. |
 
 ## Siguiente paso
 
