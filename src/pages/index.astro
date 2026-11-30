@@ -6,10 +6,35 @@
     *  -----------------------------------------------------  *
  */
 
+//  -----  cargar el layout  -----
 import Layout from "@/src/layouts/Layout.astro";
+
+
+//  -----  cargar la sesión del servidor  -----
+import { getSession } from "auth-astro/server";
+
+
+/** - `sesión de auth.js en esta request` */
+const session = await getSession(Astro.request);
+
+//  -----  ver la sesión en la consola del servidor  -----
+console.log(session);
+
+/** - `usuario de la sesión, vacío si no hay` */
+const { user = {} } = session ?? {};
 
 ---
 
 <Layout>
-    <h1 class="text-3xl">Home Page</h1>
+    
+    <h1 class="text-3xl">
+        Home Page
+    </h1>
+    
+    <pre>
+        <code>
+            {JSON.stringify(user)}
+        </code>
+    </pre>
+    
 </Layout>

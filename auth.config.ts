@@ -67,7 +67,7 @@ export default defineConfig({
                     plainPassword,
                     user.password,
                 );
-                
+
                 //  -----  si la contraseña no coincide, cortar  -----
                 if (!passwordMatches) {
                     //  -----  avisar que la contraseña no coincide  -----
@@ -76,6 +76,9 @@ export default defineConfig({
 
                 /** - `usuario sin la contraseña, para la sesión` */
                 const { password: _password, ...rest } = user;
+
+                //  -----  ver el usuario que entra en la sesión  -----
+                console.log({ rest });
 
                 //  -----  devolver el usuario sin la contraseña  -----
                 return rest;

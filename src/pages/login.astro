@@ -139,8 +139,10 @@ const rememberMe = !!email;
 </AuthLayout>
 
 <script>
-    import { actions } from "astro:actions";
+    //  -----  cargar el ingreso de auth.js en el cliente  -----
+    import { signIn } from "auth-astro/client";
 
+    //  -----  cargar sweetalert2 en el cliente  -----
     import Swal from "sweetalert2";
 
     /**
@@ -188,16 +190,30 @@ const rememberMe = !!email;
             /** - `datos del formulario` */
             const formData = new FormData(form);
 
-            /** - `resultado de la acción de ingreso` */
-            const { error } = await actions.loginUser(formData);
+            /** - `correo del formulario` */
+            const email = formData.get("email") as string;
 
-            //  -----  si la validación falla, avisar y rehabilitar  -----
-            if (error) {
-                //  -----  mostrar el error de la acción  -----
+            /** - `contraseña del formulario` */
+            const password = formData.get("password") as string;
+
+            /** - `opciones de credenciales que el tipo de signIn no declara` */
+            const signInOptions = {
+                email,
+                password,
+                redirect: false,
+                callbackUrl: `${window.location.origin}/`,
+            } as Parameters<typeof signIn>[1];
+
+            /** - `respuesta de auth.js, presente si el ingreso falla` */
+            const resp = await signIn("credentials", signInOptions);
+
+            //  -----  si auth.js rechaza las credenciales, avisar  -----
+            if (resp) {
+                //  -----  mostrar el error genérico  -----
                 Swal.fire({
                     icon: "error",
                     title: "Error al ingresar",
-                    text: error.message,
+                    text: "Usuario / Contraseña no son correctos",
                 });
 
                 //  -----  marcar el mensaje como error  -----
@@ -207,7 +223,8 @@ const rememberMe = !!email;
                 formFeedback.classList.remove("text-green-600");
 
                 //  -----  mostrar el error bajo el formulario  -----
-                formFeedback.textContent = error.message;
+                formFeedback.textContent =
+                    "Usuario / Contraseña no son correctos";
 
                 //  -----  habilitar de nuevo el botón  -----
                 btnSubmit.removeAttribute("disabled");
@@ -216,8 +233,7 @@ const rememberMe = !!email;
                 return;
             }
 
-            // TODO: si el usuario iba a una pantalla autenticada, volver ahí
-            //  -----  volver al inicio tras un formulario válido  -----
+            //  -----  ir al inicio cuando el ingreso es válido  -----
             window.location.replace("/");
         });
 
