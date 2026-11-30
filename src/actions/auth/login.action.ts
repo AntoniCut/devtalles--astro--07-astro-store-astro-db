@@ -21,7 +21,7 @@ export const loginUser = defineAction({
     //  -----  validar correo y contraseña  -----
     input: z.object({
         /** - `correo del formulario` */
-        email: z.string().email(),
+        email: z.email(),
 
         /** - `contraseña del formulario` */
         password: z.string().min(6),

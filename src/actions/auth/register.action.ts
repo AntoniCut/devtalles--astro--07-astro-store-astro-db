@@ -24,7 +24,7 @@ export const registerUser = defineAction({
         name: z.string().min(2),
 
         /** - `correo del formulario` */
-        email: z.string().email(),
+        email: z.email(),
 
         /** - `contraseña del formulario` */
         password: z.string().min(6),
