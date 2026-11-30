@@ -216,24 +216,9 @@ const rememberMe = !!email;
                 return;
             }
 
-            //  -----  todavía no hay sesión, así que el ingreso no se confirma  -----
-            Swal.fire({
-                icon: "error",
-                title: "Error al ingresar",
-                text: "Usuario / Contraseña no son correctos",
-            });
-
-            //  -----  marcar el mensaje como error  -----
-            formFeedback.classList.add("text-red-500");
-
-            //  -----  quitar el color de éxito  -----
-            formFeedback.classList.remove("text-green-600");
-
-            //  -----  mostrar el error bajo el formulario  -----
-            formFeedback.textContent = "Usuario / Contraseña no son correctos";
-
-            //  -----  habilitar de nuevo el botón  -----
-            btnSubmit.removeAttribute("disabled");
+            // TODO: si el usuario iba a una pantalla autenticada, volver ahí
+            //  -----  volver al inicio tras un formulario válido  -----
+            window.location.replace("/");
         });
 
         //  -----  escuchar el click de google  -----
