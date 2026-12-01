@@ -35,19 +35,22 @@ export const onRequest = defineMiddleware(
         //  -----  publicar el estado de la sesión  -----
         locals.isLoggedIn = isLoggedIn;
 
-        //  -----  el rol todavía no viaja en la sesión  -----
+        //  -----  nadie es admin hasta leer el rol  -----
         locals.isAdmin = false;
 
         //  -----  no hay usuario cargado  -----
         locals.user = null;
 
-        //  -----  si hay usuario, publicar nombre y correo  -----
+        //  -----  si hay usuario, publicar nombre, correo y rol  -----
         if (user) {
             //  -----  guardar el nombre y el correo de la sesión  -----
             locals.user = {
                 name: user.name!,
                 email: user.email!,
             };
+
+            //  -----  el admin es quien tiene el rol admin  -----
+            locals.isAdmin = user.role === "admin";
 
             // TODO: completar avatar y emailVerified
         }

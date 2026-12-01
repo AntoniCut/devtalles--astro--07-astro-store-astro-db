@@ -20,6 +20,10 @@ import { db, eq, User } from "astro:db";
 import bcrypt from "bcryptjs";
 
 
+//  -----  cargar el usuario del adaptador para el tipado de la sesión  -----
+import type { AdapterUser } from "@auth/core/adapters";
+
+
 // import GitHub from "@auth/core/providers/github";
 
 //  -----  exportar la configuración de auth.js  -----
@@ -87,5 +91,35 @@ export default defineConfig({
             },
         }),
     ],
+
+    callbacks: {
+        //  -----  guardar el usuario en el token  -----
+        jwt: ({ token, user }) => {
+
+            //  -----  si acaba de autenticarse, copiar el usuario al token  -----
+            if (user) {
+                //  -----  dejar el usuario dentro del token  -----
+                token.user = user;
+            }
+
+            //  -----  devolver el token  -----
+            return token;
+
+        },
+
+        //  -----  copiar el usuario del token a la sesión  -----
+        session: ({ session, token }) => {
+
+            //  -----  publicar el usuario guardado en el token  -----
+            session.user = token.user as AdapterUser;
+
+            //  -----  ver el usuario de la sesión  -----
+            console.log({ SessionUser: session.user });
+
+            //  -----  devolver la sesión  -----
+            return session;
+
+        },
+    },
 
 });
