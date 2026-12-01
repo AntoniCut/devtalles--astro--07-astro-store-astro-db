@@ -7,6 +7,10 @@
 import { defineMiddleware } from "astro:middleware";
 
 
+//  -----  cargar la sesión del servidor  -----
+import { getSession } from "auth-astro/server";
+
+
 /** - `rutas que solo ve quien no inició sesión` */
 const notAuthenticatedRoutes = ["/login", "/register"];
 
@@ -14,26 +18,38 @@ const notAuthenticatedRoutes = ["/login", "/register"];
  * ----------------------------
  * -----  `onRequest {}`  -----
  * ----------------------------
- * - Deja la sesión en falso hasta conectar Auth.js.
+ * - Publica la sesión de Auth.js y protege las rutas.
  */
 export const onRequest = defineMiddleware(
-    async ({ url, locals, redirect }, next) => {
+    async ({ url, request, locals, redirect }, next) => {
 
-        /** - `sesión apagada hasta la siguiente clase` */
-        const isLoggedIn = false;
+        /** - `sesión de auth.js en esta request` */
+        const session = await getSession(request);
+
+        /** - `true cuando la sesión existe` */
+        const isLoggedIn = !!session;
+
+        /** - `usuario de la sesión, si existe` */
+        const user = session?.user;
 
         //  -----  publicar el estado de la sesión  -----
         locals.isLoggedIn = isLoggedIn;
 
-        //  -----  nadie es admin todavía  -----
+        //  -----  el rol todavía no viaja en la sesión  -----
         locals.isAdmin = false;
 
         //  -----  no hay usuario cargado  -----
         locals.user = null;
 
-        //  -----  si hay usuario, el perfil se completa más adelante  -----
-        if (locals.user) {
-            // TODO: completar avatar, email y nombre desde la base
+        //  -----  si hay usuario, publicar nombre y correo  -----
+        if (user) {
+            //  -----  guardar el nombre y el correo de la sesión  -----
+            locals.user = {
+                name: user.name!,
+                email: user.email!,
+            };
+
+            // TODO: completar avatar y emailVerified
         }
 
         //  -----  si no es admin, sacar del dashboard  -----

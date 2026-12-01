@@ -21,6 +21,7 @@ const { isLoggedIn, isAdmin } = Astro.locals;
             AstroStore
         </a>
     </h1>
+    
     <div class="flex items-center">
         <ul class="flex items-center space-x-6">
             <li class="font-semibold text-gray-700">
@@ -45,6 +46,9 @@ const { isLoggedIn, isAdmin } = Astro.locals;
     </div>
 </nav>
 <script>
+    //  -----  cargar el cierre de sesión de auth.js en el cliente  -----
+    import { signOut } from "auth-astro/client";
+
     /**
      * -------------------------------
      * -----  `prepareNavbar()`  -----
@@ -58,13 +62,16 @@ const { isLoggedIn, isAdmin } = Astro.locals;
             "#logout",
         ) as HTMLAnchorElement | null;
 
-        //  -----  si el enlace existe, volver al inicio al pulsarlo  -----
+        //  -----  si el enlace existe, cerrar la sesión al pulsarlo  -----
         if (logoutElem) {
             //  -----  escuchar el click de salir  -----
-            logoutElem.addEventListener("click", (event) => {
+            logoutElem.addEventListener("click", async (event) => {
 
                 //  -----  evitar que el enlace recargue con el hash  -----
                 event.preventDefault();
+
+                //  -----  borrar la cookie de sesión  -----
+                await signOut();
 
                 //  -----  volver al inicio  -----
                 window.location.href = "/";
@@ -76,4 +83,5 @@ const { isLoggedIn, isAdmin } = Astro.locals;
 
     //  -----  preparar la barra en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareNavbar);
+
 </script>
