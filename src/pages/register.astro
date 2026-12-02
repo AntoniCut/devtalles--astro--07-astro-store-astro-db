@@ -149,7 +149,10 @@ const rememberMe = !!email;
 </AuthLayout>
 
 <script>
-    import { actions } from "astro:actions";
+    import { actions, isInputError } from "astro:actions";
+
+    //  -----  cargar el ingreso de auth.js en el cliente  -----
+    import { signIn } from "auth-astro/client";
 
     import Swal from "sweetalert2";
 
@@ -198,16 +201,39 @@ const rememberMe = !!email;
             /** - `datos del formulario` */
             const formData = new FormData(form);
 
-            /** - `resultado de la acción de registro` */
+            //  -----  resultado de la acción de registro  -----
             const { error } = await actions.registerUser(formData);
 
-            //  -----  si la validación falla, avisar y rehabilitar  -----
+            //  -----  reactivar el botón al terminar  -----
+            btnSubmit.removeAttribute("disabled");
+
+            //  -----  si la acción devuelve un error, mostrarlo  -----
             if (error) {
-                //  -----  mostrar el error de la acción  -----
+                /** - `mensajes de los campos inválidos` */
+                const fieldMessages = isInputError(error)
+                    ? Object.values(error.fields)
+                          .flat()
+                          .filter((message): message is string =>
+                              Boolean(message),
+                          )
+                    : [];
+
+                /** - `texto que verá el usuario en el modal` */
+                const swalText = isInputError(error)
+                    ? fieldMessages.join(". ")
+                    : error.message;
+
+                /** - `título del modal según el tipo de error` */
+                const swalTitle = isInputError(error)
+                    ? "Revisá los datos del formulario"
+                    : "¡Ups! Algo salió mal.";
+
+                //  -----  mostrar el mensaje de error con sweetalert2  -----
                 Swal.fire({
+                    title: swalTitle,
+                    text: swalText,
                     icon: "error",
-                    title: "Credenciales no son correctas",
-                    text: error.message,
+                    confirmButtonText: "OK",
                 });
 
                 //  -----  marcar el mensaje como error  -----
@@ -216,13 +242,36 @@ const rememberMe = !!email;
                 //  -----  quitar el color de éxito  -----
                 formFeedback.classList.remove("text-green-600");
 
-                //  -----  mostrar el error bajo el formulario  -----
-                formFeedback.textContent = error.message;
+                //  -----  mostrar el error de validación o el de la acción  -----
+                formFeedback.textContent = swalText;
 
-                //  -----  habilitar de nuevo el botón  -----
-                btnSubmit.removeAttribute("disabled");
+                //  -----  detener el envío  -----
+                return;
+            }
 
-                //  -----  no seguir  -----
+            /** - `correo escrito en el formulario` */
+            const email = formData.get("email") as string;
+
+            /** - `contraseña escrita en el formulario` */
+            const password = formData.get("password") as string;
+
+            /** - `opciones de credenciales que el tipo de signIn no declara` */
+            const signInOptions = {
+                email,
+                password,
+                redirect: false,
+                callbackUrl: `${window.location.origin}/`,
+            } as Parameters<typeof signIn>[1];
+
+            //  -----  abrir la sesión con las credenciales recién creadas  -----
+            const response = await signIn("credentials", signInOptions);
+
+            //  -----  si auth.js no pudo abrir la sesión, volver al login  -----
+            if (response) {
+                //  -----  mandar al login para ingresar a mano  -----
+                window.location.replace("/login");
+
+                //  -----  detener el flujo  -----
                 return;
             }
 
@@ -233,10 +282,10 @@ const rememberMe = !!email;
             formFeedback.classList.remove("text-red-500");
 
             //  -----  confirmar el registro  -----
-            formFeedback.textContent = "Registro enviado";
+            formFeedback.textContent = "Usuario creado. Entrando...";
 
-            //  -----  ir a la página protegida  -----
-            window.location.replace("/protected");
+            //  -----  ir al inicio con la sesión abierta  -----
+            window.location.replace("/");
 
         });
 
