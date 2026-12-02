@@ -246,16 +246,27 @@ const rememberMe = !!email;
             //  -----  limpiar el mensaje anterior  -----
             formFeedback.textContent = "";
 
-            //  -----  deshabilitar el botón mientras no hay proveedor  -----
+            //  -----  deshabilitar el botón mientras google responde  -----
             btnGoogle.setAttribute("disabled", "disabled");
 
             //  -----  intentar el ingreso con google  -----
             try {
-                //  -----  avisar que google todavía no está conectado  -----
+                //  -----  abrir el ingreso de google  -----
+                await signIn("google", {
+                    callbackUrl: `${window.location.origin}/`,
+                });
+            }
+            //  -----  si la petición a auth.js falla, avisar  -----
+            catch (error) {
+
+                //  -----  dejar el error en la consola  -----
+                console.log(error);
+
+                //  -----  mostrar el error  -----
                 Swal.fire({
                     icon: "error",
                     title: "Error al ingresar",
-                    text: "error.message",
+                    text: "No se pudo iniciar sesión con Google",
                 });
 
                 //  -----  marcar el mensaje como error  -----
@@ -265,16 +276,8 @@ const rememberMe = !!email;
                 formFeedback.classList.remove("text-green-600");
 
                 //  -----  mostrar el error bajo el formulario  -----
-                formFeedback.textContent = "error.message";
-
-                //  -----  habilitar de nuevo el botón  -----
-                btnGoogle.removeAttribute("disabled");
-
-                //  -----  no seguir  -----
-                return;
-            } catch (error) {
-                //  -----  dejar el error en la consola  -----
-                console.log(error);
+                formFeedback.textContent =
+                    "No se pudo iniciar sesión con Google";
 
                 //  -----  habilitar de nuevo el botón  -----
                 btnGoogle.removeAttribute("disabled");

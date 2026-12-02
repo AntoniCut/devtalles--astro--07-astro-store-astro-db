@@ -28,6 +28,23 @@ interface User {
 
 
 
+/**
+ * -------------------------------------------
+ * -----  interface  -  `ImportMetaEnv`  -----
+ * -------------------------------------------
+ * - `variables de entorno del servidor`
+ */
+interface ImportMetaEnv {
+
+    /** - `id de cliente de google` */
+    readonly GOOGLE_CLIENT_ID: string;
+
+    /** - `secreto de cliente de google` */
+    readonly GOOGLE_CLIENT_SECRET: string;
+}
+
+
+
 declare namespace App {
 
 

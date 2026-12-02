@@ -8,6 +8,10 @@
 import Credentials from "@auth/core/providers/credentials";
 
 
+//  -----  cargar el proveedor de google  -----
+import Google from "@auth/core/providers/google";
+
+
 //  -----  cargar la configuración de auth.js  -----
 import { defineConfig } from "auth-astro";
 
@@ -30,7 +34,12 @@ import type { AdapterUser } from "@auth/core/adapters";
 export default defineConfig({
 
     providers: [
-        // TODO: incorporar proveedores de terceros
+        //  -----  ingresar con la cuenta de google  -----
+        Google({
+            clientId: import.meta.env.GOOGLE_CLIENT_ID,
+            clientSecret: import.meta.env.GOOGLE_CLIENT_SECRET,
+        }),
+
         // GitHub({
         //     clientId: import.meta.env.GITHUB_CLIENT_ID,
         //     clientSecret: import.meta.env.GITHUB_CLIENT_SECRET,
@@ -93,14 +102,99 @@ export default defineConfig({
     ],
 
     callbacks: {
-        //  -----  guardar el usuario en el token  -----
-        jwt: ({ token, user }) => {
+        //  -----  alta automática del usuario que entra con google  -----
+        signIn: async ({ user, account, profile }) => {
+
+            //  -----  dejar pasar los proveedores que no son google  -----
+            if (account?.provider !== "google") return true;
+
+            //  -----  rechazar el correo que google no marca como verificado  -----
+            if (profile?.email_verified !== true) {
+                //  -----  avisar del correo sin verificar  -----
+                console.error("Google signIn: unverified email");
+
+                //  -----  negar el acceso  -----
+                return false;
+            }
+
+            /** - `correo verificado por google` */
+            const email = user.email;
+
+            //  -----  si no hay correo, no hay cuenta que asociar  -----
+            if (!email) return false;
+
+            /** - `usuario de la base con ese correo` */
+            const [existing] = await db
+                .select()
+                .from(User)
+                .where(eq(User.email, email));
+
+            //  -----  si ya está dado de alta, dejarlo pasar  -----
+            if (existing) return true;
+
+            //  -----  intentar el alta del usuario nuevo  -----
+            try {
+                //  -----  crear el usuario con el rol de usuario  -----
+                await db.insert(User).values({
+                    id: crypto.randomUUID(),
+                    name: user.name ?? email,
+                    email,
+                    password: bcrypt.hashSync(crypto.randomUUID()),
+                    role: "user",
+                });
+            }
+            //  -----  si el alta falla, revisar si fue una carrera  -----
+            catch (error) {
+
+                //  -----  avisar del fallo de alta  -----
+                console.error("Google signIn: user insert failed", error);
+
+                /** - `usuario que pudo crear la petición concurrente` */
+                const [created] = await db
+                    .select()
+                    .from(User)
+                    .where(eq(User.email, email));
+
+                //  -----  dejar pasar solo si el usuario ya existe  -----
+                return !!created;
+            }
+
+            //  -----  dejar pasar con la cuenta recién creada  -----
+            return true;
+        },
+
+        //  -----  guardar el usuario y su rol en el token  -----
+        jwt: async ({ token, user }) => {
 
             //  -----  si acaba de autenticarse, copiar el usuario al token  -----
             if (user) {
                 //  -----  dejar el usuario dentro del token  -----
                 token.user = user;
             }
+
+            /** - `usuario guardado en el token` */
+            const tokenUser = token.user as AdapterUser | undefined;
+
+            //  -----  si el token todavía no tiene correo, devolverlo  -----
+            if (!tokenUser?.email) return token;
+
+            /** - `usuario de la base con el rol de la tienda` */
+            const [dbUser] = await db
+                .select()
+                .from(User)
+                .where(eq(User.email, tokenUser.email));
+
+            //  -----  si no está en la base, no darle ningún rol  -----
+            if (!dbUser) {
+                //  -----  quitar el rol de un token viejo  -----
+                token.user = { ...tokenUser, role: undefined };
+
+                //  -----  devolver el token sin permisos  -----
+                return token;
+            }
+
+            //  -----  fusionar el id y el rol de la base en el token  -----
+            token.user = { ...tokenUser, id: dbUser.id, role: dbUser.role };
 
             //  -----  devolver el token  -----
             return token;
