@@ -1,0 +1,153 @@
+/*
+    *  -------------------------------------------  *
+    *  -----  dev.mjs  --  /scripts/dev.mjs  -----  *
+    *  -------------------------------------------  *
+ */
+
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, openSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+
+/** - `raíz del proyecto` */
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** - `carpeta de archivos generados` */
+const generatedDir = resolve(projectRoot, ".astro");
+
+/** - `archivo de log del servidor` */
+const logFile = resolve(generatedDir, "dev.log");
+
+/** - `ejecutable de astro instalado` */
+const astroBin = resolve(projectRoot, "node_modules/.bin/astro");
+
+/** - `dirección local del servidor` */
+const localUrl = "http://localhost:4321/";
+
+
+
+/**
+ * -----------------------------
+ * -----  `listDevPids()`  -----
+ * -----------------------------
+ * - `procesos de astro dev de este proyecto`
+ * @return {number[]} - Los pid encontrados.
+ */
+const listDevPids = () => {
+
+    /** - `listado de procesos` */
+    const listing = execFileSync("ps", ["-eo", "pid=,args="], {
+        encoding: "utf8",
+    });
+
+    //  -----  devolver los pid de astro dev de este proyecto  -----
+    return listing
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(
+            (line) => line.includes(projectRoot) && /\sdev(\s|$)/.test(line),
+        )
+        .map((line) => Number(line.split(/\s+/, 1)[0]))
+        .filter((pid) => Number.isInteger(pid) && pid > 0);
+
+};
+
+/**
+ * ---------------------------------------------------
+ * -----  `waitForServer(url, attempts, delay)`  -----
+ * ---------------------------------------------------
+ * - Espera a que el servidor responda en la url.
+ * @param {string} url - Dirección a sondear.
+ * @param {number} attempts - Cantidad de intentos.
+ * @param {number} delay - Milisegundos entre intentos.
+ * @return {Promise<boolean>} - `true` si respondió.
+ */
+const waitForServer = async (url, attempts, delay) => {
+
+    //  -----  sondear hasta agotar los intentos  -----
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+
+        //  -----  intentar una petición al servidor  -----
+        try {
+            /** - `respuesta del servidor` */
+            const response = await fetch(url, {
+                signal: AbortSignal.timeout(1000),
+            });
+
+            //  -----  si hay respuesta, el servidor está arriba  -----
+            if (response.status > 0) return true;
+        }
+        //  -----  si todavía no responde, esperar  -----
+        catch {
+
+            //  -----  dejar pasar este intento  -----
+        }
+
+        //  -----  esperar antes del siguiente intento  -----
+        await new Promise((done) => setTimeout(done, delay));
+    }
+
+    //  -----  avisar que no respondió a tiempo  -----
+    return false;
+};
+
+
+
+/** - `procesos de desarrollo en marcha` */
+const runningPids = listDevPids();
+
+//  -----  si ya hay un servidor, avisar y salir  -----
+if (runningPids.length > 0) {
+    //  -----  mostrar los procesos que ya estaban  -----
+    console.log(`Astro dev is already running (pid ${runningPids.join(", ")}).`);
+
+    //  -----  mostrar la dirección local  -----
+    console.log(`Local: ${localUrl}`);
+
+    //  -----  salir sin arrancar un duplicado  -----
+    process.exit(0);
+}
+
+//  -----  si astro no está instalado, avisar y salir  -----
+if (!existsSync(astroBin)) {
+    //  -----  avisar que faltan las dependencias  -----
+    console.error("Astro is not installed. Run `pnpm install` first.");
+
+    //  -----  salir con error  -----
+    process.exit(1);
+}
+
+//  -----  asegurar la carpeta del log  -----
+mkdirSync(generatedDir, { recursive: true });
+
+/** - `descriptor del archivo de log` */
+const logFd = openSync(logFile, "w");
+
+//  -----  arrancar el servidor desprendido del terminal  -----
+const child = spawn(astroBin, ["dev", "--open"], {
+    cwd: projectRoot,
+    detached: true,
+    stdio: ["ignore", logFd, logFd],
+});
+
+//  -----  soltar la referencia para que sobreviva al proceso padre  -----
+child.unref();
+
+//  -----  avisar que el servidor arrancó  -----
+console.log(`Astro dev started (pid ${child.pid}).`);
+
+/** - `true si el servidor ya responde` */
+const ready = await waitForServer(localUrl, 30, 1000);
+
+//  -----  avisar si el servidor todavía no responde  -----
+if (!ready) {
+    //  -----  indicar dónde ver el arranque  -----
+    console.log(`Astro dev is still starting. Check the log: ${logFile}`);
+
+    //  -----  salir sin error  -----
+    process.exit(0);
+}
+
+//  -----  mostrar la dirección local ya operativa  -----
+console.log(`Astro dev is ready: ${localUrl}`);

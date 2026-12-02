@@ -1,12 +1,19 @@
 ## Development
 
-When starting the dev server, use background mode:
+Start the dev server in the background:
 
 ```
-astro dev --background
+pnpm dev
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+`scripts/dev.mjs` launches Astro detached from the terminal, writes its output to `.astro/dev.log`, and returns once the server at `http://localhost:4321/` responds.
+
+Manage the server with:
+
+- `pnpm stop` — stops the background server.
+- `tail -f .astro/dev.log` — follows the server log.
+
+Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev status` commands; `pnpm dev` and `pnpm stop` wrap them.
 
 ## Documentation
 

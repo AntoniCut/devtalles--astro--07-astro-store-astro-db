@@ -6,7 +6,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev --background --open",
+    "dev": "node scripts/dev.mjs",
     "stop": "node scripts/stop-dev.mjs",
     "build": "astro build",
     "preview": "astro preview",
