@@ -9,6 +9,8 @@ import type { DefaultUser, DefaultSession } from "@auth/core/types";
 
 declare module "@auth/core/types" {
 
+
+
     /**
      * ----------------------------------
      * -----  interface  -  `User`  -----
@@ -21,7 +23,9 @@ declare module "@auth/core/types" {
         role?: string;
     }
 
-    /**
+
+
+/**
      * -------------------------------------
      * -----  interface  -  `Session`  -----
      * -------------------------------------
@@ -32,5 +36,7 @@ declare module "@auth/core/types" {
         /** - `usuario con el rol` */
         user: User;
     }
+
+
 
 }

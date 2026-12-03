@@ -142,10 +142,8 @@ export default defineConfig({
                     password: bcrypt.hashSync(crypto.randomUUID()),
                     role: "user",
                 });
-            }
-            //  -----  si el alta falla, revisar si fue una carrera  -----
-            catch (error) {
-
+            } catch (error) {
+                //  -----  si el alta falla, revisar si fue una carrera  -----
                 //  -----  avisar del fallo de alta  -----
                 console.error("Google signIn: user insert failed", error);
 
@@ -161,6 +159,7 @@ export default defineConfig({
 
             //  -----  dejar pasar con la cuenta recién creada  -----
             return true;
+
         },
 
         //  -----  guardar el usuario y su rol en el token  -----

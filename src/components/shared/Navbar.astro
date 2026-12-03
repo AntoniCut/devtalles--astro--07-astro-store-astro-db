@@ -21,7 +21,7 @@ const { isLoggedIn, isAdmin } = Astro.locals;
             AstroStore
         </a>
     </h1>
-    
+
     <div class="flex items-center">
         <ul class="flex items-center space-x-6">
             <li class="font-semibold text-gray-700">
@@ -83,5 +83,4 @@ const { isLoggedIn, isAdmin } = Astro.locals;
 
     //  -----  preparar la barra en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareNavbar);
-
 </script>

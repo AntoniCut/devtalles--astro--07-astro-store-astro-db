@@ -2181,7 +2181,6 @@ function fixBlankAfterDescriptionComment(content) {
  * @returns {string} - Contenido con el salto inicial en las funciones del script.
  */
 function fixAstroScriptLeadingBlank(content) {
-
     //  -----  aplicar el salto inicial dentro de cada etiqueta script  -----
     return content.replace(
         /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
@@ -2196,7 +2195,6 @@ function fixAstroScriptLeadingBlank(content) {
 
         },
     );
-
 }
 
 /**

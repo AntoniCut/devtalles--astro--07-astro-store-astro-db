@@ -255,10 +255,8 @@ const rememberMe = !!email;
                 await signIn("google", {
                     callbackUrl: `${window.location.origin}/`,
                 });
-            }
-            //  -----  si la petición a auth.js falla, avisar  -----
-            catch (error) {
-
+            } catch (error) {
+                //  -----  si la petición a auth.js falla, avisar  -----
                 //  -----  dejar el error en la consola  -----
                 console.log(error);
 
@@ -289,4 +287,6 @@ const rememberMe = !!email;
 
     //  -----  preparar el formulario en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareLoginForm);
+
+    
 </script>

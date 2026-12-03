@@ -25,8 +25,6 @@ const astroBin = resolve(projectRoot, "node_modules/.bin/astro");
 /** - `dirección local del servidor` */
 const localUrl = "http://localhost:4321/";
 
-
-
 /**
  * -----------------------------
  * -----  `listDevPids()`  -----
@@ -67,7 +65,6 @@ const waitForServer = async (url, attempts, delay) => {
 
     //  -----  sondear hasta agotar los intentos  -----
     for (let attempt = 1; attempt <= attempts; attempt++) {
-
         //  -----  intentar una petición al servidor  -----
         try {
             /** - `respuesta del servidor` */
@@ -77,9 +74,8 @@ const waitForServer = async (url, attempts, delay) => {
 
             //  -----  si hay respuesta, el servidor está arriba  -----
             if (response.status > 0) return true;
-        }
-        //  -----  si todavía no responde, esperar  -----
-        catch {
+        } catch {
+            //  -----  si todavía no responde, esperar  -----
 
             //  -----  dejar pasar este intento  -----
         }
@@ -90,6 +86,7 @@ const waitForServer = async (url, attempts, delay) => {
 
     //  -----  avisar que no respondió a tiempo  -----
     return false;
+
 };
 
 
@@ -100,7 +97,9 @@ const runningPids = listDevPids();
 //  -----  si ya hay un servidor, avisar y salir  -----
 if (runningPids.length > 0) {
     //  -----  mostrar los procesos que ya estaban  -----
-    console.log(`Astro dev is already running (pid ${runningPids.join(", ")}).`);
+    console.log(
+        `Astro dev is already running (pid ${runningPids.join(", ")}).`,
+    );
 
     //  -----  mostrar la dirección local  -----
     console.log(`Local: ${localUrl}`);
