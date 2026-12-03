@@ -40,5 +40,6 @@ Alinear README y middleware si cambia el comportamiento de sesión; completar ru
 ## Referencias cruzadas
 
 - Esquema y consultas: `references/astro-db.md`
+- Seed del catálogo (batch): `references/astro-db-batch-transactions.md`
 - Registro y validación: `references/astro-actions.md`
 - Config Auth.js: `references/auth-js-astro.md`

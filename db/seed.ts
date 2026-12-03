@@ -4,9 +4,10 @@
     *  --------------------------------------  *
  */
 
-import { db, Role, User, Product, ProductImage } from "astro:db";
+import { db, Product, ProductImage, Role, User } from "astro:db";
 import bcrypt from "bcryptjs";
 import { v4 as UUID } from "uuid";
+import { seedProducts } from "./seed-data";
 
 
 /** - `roles de administrador y de usuario` */
@@ -56,22 +57,70 @@ const janeDoe = {
  * -----  `seed()`  -----
  * -----------------------
  * `@async`
- * - Inserta los roles y los dos usuarios de prueba.
- * - Product y ProductImage se poblan en la clase 14-05 (db.batch).
+ * - Inserta roles, usuarios y catálogo (Product + ProductImage en batch).
  */
 const seed = async (): Promise<void> => {
 
-    //  -----  guardar los roles  -----
+    //*  -----  guardar los roles  -----
     await db.insert(Role).values(roles);
 
-    //  -----  guardar los usuarios  -----
+    //*  -----  guardar los usuarios  -----
     await db.insert(User).values([johnDoe, janeDoe]);
 
-    //  -----  guardar los productos  -----
-    //await db.insert(Product).values(Product);
 
-    //  -----  guardar las imágenes de los productos  -----
-    //await db.insert(ProductImage).values(seedProductImages);
+    //*  -----  Query para insertar productos y sus imágenes  -----
+
+    /** - `un insert encolado; el arreglo empieza vacío y db.batch exige al menos un ítem` */
+    type SeedBatchQuery = Parameters<typeof db.batch>[0][number];
+
+    /** - `inserciones en lote antes de ejecutar db.batch` */
+    const queries: SeedBatchQuery[] = [];
+
+    //  -----  armar insert de producto e imágenes por cada ítem del seed  -----
+    seedProducts.forEach((p) => {
+
+        /** - `fila Product alineada al esquema (sizes/tags como texto)` */
+        const product = {
+            id: UUID(),
+            description: p.description,
+            gender: p.gender,
+            price: p.price,
+            sizes: p.sizes.join(","),
+            slug: p.slug,
+            stock: p.stock,
+            tags: p.tags.join(","),
+            title: p.title,
+            type: p.type,
+            user: johnDoe.id,
+        };
+
+        //  -----  encolar insert del producto  -----
+        queries.push(db.insert(Product).values(product));
+
+        //  -----  encolar un insert por imagen del producto  -----
+        p.images.forEach((img) => {
+
+            /** - `fila ProductImage enlazada al producto creado arriba` */
+            const image = {
+                id: UUID(),
+                image: img,
+                productId: product.id,
+            };
+
+            //  -----  añadir insert de imagen al batch  -----
+            queries.push(db.insert(ProductImage).values(image));
+
+        });
+
+    });
+
+    //  -----  omitir batch si no hay productos en el material  -----
+    if (queries.length === 0) {
+        return;
+    }
+
+    //  -----  ejecutar todas las inserciones en una transacción por lote  -----
+    await db.batch([queries[0], ...queries.slice(1)]);
 
 };
 
