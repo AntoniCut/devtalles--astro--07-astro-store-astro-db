@@ -111,8 +111,6 @@ const Product = defineTable({
     },
 });
 
-
-
 /**
  * -------------------------------
  * -----  `ProductImage {}`  -----

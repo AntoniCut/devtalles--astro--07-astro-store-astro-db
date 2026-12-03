@@ -13,6 +13,7 @@
  * - Forma de cada producto en el material de la tienda (no coincide 1:1 con la tabla Product).
  */
 interface SeedProduct {
+
     description: string;
     images: string[];
     stock: number;
@@ -33,7 +34,7 @@ type ValidSizes = "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL";
 /** - `tipos de prenda del catálogo` */
 type ValidTypes = "shirts" | "pants" | "hoodies" | "hats";
 
-/** 
+/**
  * -------------------------------
  * -----  `seedProducts []`  -----
  * -------------------------------

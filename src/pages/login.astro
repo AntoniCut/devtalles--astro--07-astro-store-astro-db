@@ -251,10 +251,13 @@ const rememberMe = !!email;
 
             //  -----  intentar el ingreso con google  -----
             try {
-                //  -----  abrir el ingreso de google  -----
-                await signIn("google", {
+                /** - `ruta post-login que el tipo de signIn no declara` */
+                const googleSignInOptions = {
                     callbackUrl: `${window.location.origin}/`,
-                });
+                } as Parameters<typeof signIn>[1];
+
+                //  -----  abrir el ingreso de google  -----
+                await signIn("google", googleSignInOptions);
             } catch (error) {
                 //  -----  si la petición a auth.js falla, avisar  -----
                 //  -----  dejar el error en la consola  -----
@@ -287,6 +290,4 @@ const rememberMe = !!email;
 
     //  -----  preparar el formulario en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareLoginForm);
-
-    
 </script>
