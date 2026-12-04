@@ -36,17 +36,34 @@ const hasNext = pageParam < totalPages;
 
 ---
 
-<nav aria-label="Paginación">
+<nav
+    id="catalog-pagination"
+    aria-label="Paginación"
+    data-page={pageParam}
+    data-total-pages={totalPages}
+>
     <span>
-        {hasPrevious && <a href={`/?page=${pageParam - 1}`}>Anterior</a>}
+        <a
+            id="catalog-prev"
+            href={`/?page=${pageParam - 1}`}
+            hidden={!hasPrevious}
+        >
+            Anterior
+        </a>
     </span>
 
-    <p>
-        Página {pageParam} de {totalPages}
-    </p>
+    <div>
+        <p id="catalog-page-label">
+            Página {pageParam} de {totalPages}
+        </p>
+
+        <p id="catalog-page-error" role="alert" hidden></p>
+    </div>
 
     <span>
-        {hasNext && <a href={`/?page=${pageParam + 1}`}>Siguiente</a>}
+        <a id="catalog-next" href={`/?page=${pageParam + 1}`} hidden={!hasNext}>
+            Siguiente
+        </a>
     </span>
 </nav>
 
@@ -59,7 +76,7 @@ const hasNext = pageParam < totalPages;
         @apply fixed inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center border-t border-neutral-200 bg-[#f9f9f9] px-5 py-4;
     }
 
-    div {
+    nav + div {
         @apply h-20;
     }
 
@@ -67,8 +84,16 @@ const hasNext = pageParam < totalPages;
         @apply justify-self-start;
     }
 
-    p {
-        @apply text-center text-lg font-bold;
+    div {
+        @apply text-center;
+    }
+
+    #catalog-page-label {
+        @apply text-lg font-bold;
+    }
+
+    #catalog-page-error {
+        @apply text-sm text-red-700;
     }
 
     span:last-child {
@@ -78,4 +103,296 @@ const hasNext = pageParam < totalPages;
     a {
         @apply rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-800;
     }
+
+    a[aria-disabled="true"] {
+        @apply pointer-events-none opacity-60;
+    }
 </style>
+
+<script>
+    import { actions } from "astro:actions";
+
+    import { catalogPageEventName } from "@/src/components/products/catalog-page";
+
+    /** - `cancela los listeners de la barra anterior` */
+    let paginationAbort: AbortController | null = null;
+
+    /**
+     * ------------------------------------------
+     * -----  `prepareCatalogPagination()`  -----
+     * ------------------------------------------
+     * - Engancha Anterior y Siguiente con la action del catálogo.
+     */
+    const prepareCatalogPagination = (): void => {
+
+        /** - `barra de páginas del catálogo` */
+        const nav = document.getElementById(
+            "catalog-pagination",
+        ) as HTMLElement | null;
+
+        //  -----  si esta vista no tiene paginación, salir  -----
+        if (!nav)
+            //  -----  salir  -----
+            return;
+
+        /** - `enlace a la página anterior` */
+        const prev = document.getElementById(
+            "catalog-prev",
+        ) as HTMLAnchorElement;
+
+        /** - `enlace a la página siguiente` */
+        const next = document.getElementById(
+            "catalog-next",
+        ) as HTMLAnchorElement;
+
+        /** - `texto con el número de página` */
+        const label = document.getElementById(
+            "catalog-page-label",
+        ) as HTMLParagraphElement;
+
+        /** - `aviso si la action falla` */
+        const error = document.getElementById(
+            "catalog-page-error",
+        ) as HTMLParagraphElement;
+
+        //  -----  si falta una pieza de la barra, salir  -----
+        if (!prev || !next || !label || !error)
+            //  -----  salir  -----
+            return;
+
+        /** - `página que se está mostrando` */
+        let page = Number(nav.dataset.page ?? "1");
+
+        /** - `cantidad de páginas del catálogo` */
+        const totalPages = Number(nav.dataset.totalPages ?? "1");
+
+        /** - `identificador de la última petición` */
+        let requestId = 0;
+
+        /** - `la action está en curso` */
+        let pending = false;
+
+        //  -----  cortar los listeners de una visita anterior  -----
+        paginationAbort?.abort();
+
+        /** - `control de los listeners de esta visita` */
+        const abort = new AbortController();
+
+        //  -----  recordar el control para la próxima visita  -----
+        paginationAbort = abort;
+
+        /** - `muestra el aviso de error` */
+        const showError = (): void => {
+
+            //  -----  escribir el aviso  -----
+            error.textContent = "No se pudo cargar la página.";
+
+            //  -----  mostrar el aviso  -----
+            error.hidden = false;
+
+        };
+
+        /** - `oculta el aviso de error` */
+        const hideError = (): void => {
+
+            //  -----  vaciar el aviso  -----
+            error.textContent = "";
+
+            //  -----  ocultar el aviso  -----
+            error.hidden = true;
+
+        };
+
+        /** - `marca los enlaces mientras la action responde` */
+        const setPending = (value: boolean): void => {
+
+            //  -----  guardar el estado de la carga  -----
+            pending = value;
+
+            //  -----  marcar la barra como ocupada  -----
+            nav.setAttribute("aria-busy", value ? "true" : "false");
+
+            //  -----  bloquear el enlace anterior durante la carga  -----
+            prev.setAttribute("aria-disabled", value ? "true" : "false");
+
+            //  -----  bloquear el enlace siguiente durante la carga  -----
+            next.setAttribute("aria-disabled", value ? "true" : "false");
+
+        };
+
+        /** - `pide una página a la action y publica el resultado` */
+        const loadPage = async (
+            target: number,
+            push: boolean,
+        ): Promise<void> => {
+
+            //  -----  ignorar un click sobre la página visible  -----
+            if (target === page)
+                //  -----  salir sin llamar a la action  -----
+                return;
+
+            //  -----  avisar si la página pedida no existe  -----
+            if (!Number.isFinite(target) || target < 1 || target > totalPages) {
+                //  -----  mostrar el aviso  -----
+                showError();
+
+                //  -----  salir sin llamar a la action  -----
+                return;
+            }
+
+            /** - `número de esta petición` */
+            const currentRequest = requestId + 1;
+
+            //  -----  marcar esta petición como la última  -----
+            requestId = currentRequest;
+
+            //  -----  indicar que la página está cargando  -----
+            setPending(true);
+
+            //  -----  limpiar el aviso anterior  -----
+            hideError();
+
+            /** - `respuesta de la action` */
+            const { data, error: actionError } =
+                await actions.getProductsByPage({
+                    page: target,
+                });
+
+            //  -----  ignorar una respuesta que ya no es la última  -----
+            if (currentRequest !== requestId)
+                //  -----  salir sin tocar el listado  -----
+                return;
+
+            //  -----  terminar la espera  -----
+            setPending(false);
+
+            //  -----  si la action falló, conservar la página visible  -----
+            if (actionError || !data || data.products.length === 0) {
+                //  -----  mostrar el aviso  -----
+                showError();
+
+                //  -----  salir sin cambiar el listado  -----
+                return;
+            }
+
+            //  -----  recordar la página cargada  -----
+            page = target;
+
+            //  -----  guardar la página en la barra  -----
+            nav.dataset.page = String(target);
+
+            //  -----  publicar la página en la URL para poder compartirla  -----
+            if (push)
+                //  -----  agregar la entrada al historial sin disparar la transición de Astro  -----
+                history.pushState(null, "", `/?page=${target}`);
+
+            //  -----  actualizar el texto de la página  -----
+            label.textContent = `Página ${target} de ${totalPages}`;
+
+            //  -----  ocultar Anterior en la primera página  -----
+            prev.hidden = target <= 1;
+
+            //  -----  ocultar Siguiente en la última página  -----
+            next.hidden = target >= totalPages;
+
+            //  -----  apuntar Anterior a la página previa  -----
+            prev.href = `/?page=${target - 1}`;
+
+            //  -----  apuntar Siguiente a la página próxima  -----
+            next.href = `/?page=${target + 1}`;
+
+            //  -----  entregar los productos al listado  -----
+            document.dispatchEvent(
+                new CustomEvent(catalogPageEventName, {
+                    detail: {
+                        products: data.products,
+                        page: target,
+                    },
+                }),
+            );
+
+            //  -----  subir al inicio solo cuando el click armó una página nueva  -----
+            if (push)
+                //  -----  subir al inicio del catálogo  -----
+                window.scrollTo({ top: 0, behavior: "smooth" });
+
+        };
+
+        /** - `frena el enlace y pide la página por la action` */
+        const onClick = (event: MouseEvent): void => {
+
+            /** - `nodo que recibió el click` */
+            const targetNode = event.target;
+
+            //  -----  ignorar un click que no cae en un elemento  -----
+            if (!(targetNode instanceof Element))
+                //  -----  salir  -----
+                return;
+
+            /** - `enlace de página pulsado` */
+            const link = targetNode.closest("a");
+
+            //  -----  ignorar un click fuera de los enlaces  -----
+            if (!link)
+                //  -----  salir  -----
+                return;
+
+            //  -----  dejar el click modificado al navegador  -----
+            if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+            )
+                //  -----  salir para abrir en otra pestaña  -----
+                return;
+
+            //  -----  si el listado todavía no está listo, dejar la navegación  -----
+            if (document.documentElement.dataset.catalogReady !== "true")
+                //  -----  salir para que la página se cargue en el servidor  -----
+                return;
+
+            //  -----  frenar la navegación de la página  -----
+            event.preventDefault();
+
+            //  -----  si ya hay una carga, no lanzar otra  -----
+            if (pending)
+                //  -----  salir  -----
+                return;
+
+            /** - `página destino del enlace` */
+            const target = link.id === "catalog-prev" ? page - 1 : page + 1;
+
+            //  -----  pedir la página destino  -----
+            void loadPage(target, true);
+
+        };
+
+        /** - `cargar la página que dejó el historial` */
+        const onPopState = (): void => {
+
+            /** - `página pedida en la URL` */
+            const raw = new URLSearchParams(window.location.search).get("page");
+
+            /** - `página numérica, o 1 si no viene` */
+            const nextPage = Number(raw ?? "1");
+
+            //  -----  pedir esa página sin duplicar el historial  -----
+            void loadPage(nextPage, false);
+
+        };
+
+        //  -----  escuchar los enlaces de la barra  -----
+        nav.addEventListener("click", onClick, { signal: abort.signal });
+
+        //  -----  escuchar atrás y adelante  -----
+        window.addEventListener("popstate", onPopState, {
+            signal: abort.signal,
+        });
+
+    };
+
+    //  -----  preparar la barra en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareCatalogPagination);
+</script>
