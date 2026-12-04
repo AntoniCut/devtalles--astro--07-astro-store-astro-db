@@ -6,31 +6,48 @@
     *  -----------------------------------------------------  *
  */
 
-//  -----  cargar el layout  -----
 import Layout from "@/src/layouts/Layout.astro";
 
 
-//  -----  cargar la sesión del servidor  -----
-import { getSession } from "auth-astro/server";
+import { actions } from "astro:actions";
 
 
-/** - `sesión de auth.js en esta request` */
-const session = await getSession(Astro.request);
+/** - `query string de la URL` */
+const searchParams = Astro.url.searchParams;
 
-//  -----  ver la sesión en la consola del servidor  -----
-console.log(session);
+/** - `número de página solicitada` */
+const pageParam = Number(searchParams.get("page") ?? 1);
 
-/** - `usuario de la sesión, vacío si no hay` */
-const { user = {} } = session ?? {};
+/** - `resultado de la action de productos (SSR exige Astro.callAction)` */
+const { data, error } = await Astro.callAction(actions.getProductsByPage, {
+    page: pageParam,
+});
+
+//  -----  volver al inicio si la action falló  -----
+if (error) {
+    return Astro.redirect("/");
+}
+
+/** - `productos y total de páginas` */
+const { products, totalPages } = data;
+
+//  -----  redirigir a la última página si la actual está vacía  -----
+if (data.products.length === 0) {
+    return Astro.redirect(`/?page=${totalPages}`);
+}
 
 ---
 
 <Layout>
-    <h1 class="text-3xl">Home Page</h1>
+    <h1 class="text-3xl">Listado de productos</h1>
+
+    <p class="my-4">
+        Página {pageParam} de {totalPages}
+    </p>
 
     <pre>
         <code>
-            {JSON.stringify(user)}
+            {JSON.stringify(products, null, 2)}
         </code>
     </pre>
 </Layout>

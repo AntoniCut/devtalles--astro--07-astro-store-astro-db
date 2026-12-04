@@ -67,7 +67,6 @@ const seed = async (): Promise<void> => {
     //*  -----  guardar los usuarios  -----
     await db.insert(User).values([johnDoe, janeDoe]);
 
-
     //*  -----  Query para insertar productos y sus imágenes  -----
 
     /** - `un insert encolado; el arreglo empieza vacío y db.batch exige al menos un ítem` */

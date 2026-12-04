@@ -13,6 +13,7 @@
 | `db/seed-data.ts` | Material del curso: productos Tesla shop para el seed |
 | `auth.config.ts` | Login con credenciales y Google lee/escribe `User` |
 | `src/actions/auth/register.action.ts` | Alta de usuarios vía action |
+| `src/actions/products/get-products-by-page.action.ts` | Listado paginado con **raw SQL** (`sql` + `db.run`) |
 
 ## Esquema (`db/config.ts`)
 
@@ -34,7 +35,9 @@ Comandos habituales (ver docs): `astro db push` para aplicar esquema; el seed se
 
 ## Consultas en el código
 
-Patrón usado en todo el repo:
+### Query builder (`select` / `insert`)
+
+Patrón habitual en auth, seed (fuera del batch de productos) y escrituras:
 
 ```ts
 import { db, eq, User } from "astro:db";
@@ -44,6 +47,35 @@ await db.insert(User).values({ ... });
 ```
 
 `eq` viene de `astro:db` (no de Drizzle directo en imports del app, aunque la API sea similar).
+
+### Batch (`db.batch`)
+
+Muchos `insert` relacionados en una transacción. Ver `references/astro-db-batch-transactions.md` y `db/seed.ts` (catálogo).
+
+### Raw queries (`sql` + `db.run`)
+
+**Raw SQL:** cuando el query builder no alcanza (agregaciones, subconsultas, dialecto SQLite como `GROUP_CONCAT`, etc.). En este repo solo está en **`get-products-by-page.action.ts`** (clase *Actions: obtener productos por página* / *Astro DB — Raw Queries*).
+
+1. Importar `sql` y las tablas del esquema: `import { db, sql, Product, ProductImage } from "astro:db"`.
+2. Armar la consulta con el **tagged template** `` sql`...` ``. Los placeholders `${Product}` y `${ProductImage}` son referencias a tablas definidas en `db/config.ts`, no strings concatenados a mano.
+3. Ejecutar con `await db.run(productsQuery)` y leer filas en `{ rows }`.
+
+```ts
+const productsQuery = sql`
+    select a.*,
+    ( select GROUP_CONCAT(image,',') from
+        ( select * from ${ProductImage} where productId = a.id limit 2 )
+    ) as images
+    from ${Product} a
+    LIMIT ${limit} OFFSET ${offset};
+`;
+
+const { rows } = await db.run(productsQuery);
+```
+
+El handler mapea cada fila a `ProductWithImages` (campo `images` como string separado por comas). En el mismo archivo hay **referencias comentadas**: `innerJoin` con query builder y variante SQL con `INNER JOIN` en la subconsulta (comparar con la subconsulta correlacionada activa).
+
+Documentación oficial: [Astro DB — Raw SQL queries](https://docs.astro.build/en/guides/astro-db/#raw-sql-queries).
 
 ## Notas
 
@@ -56,3 +88,4 @@ await db.insert(User).values({ ... });
 - [Guía Astro DB](https://docs.astro.build/en/guides/astro-db/)
 - [Referencia: astro:db](https://docs.astro.build/en/reference/modules/astro-db/)
 - Batch transactions en este repo: `references/astro-db-batch-transactions.md`
+- Raw SQL en este repo: `src/actions/products/get-products-by-page.action.ts`

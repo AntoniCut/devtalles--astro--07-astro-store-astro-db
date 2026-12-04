@@ -7,6 +7,7 @@
 import { loginUser } from "@/src/actions/auth/login.action";
 import { logout } from "@/src/actions/auth/logout.action";
 import { registerUser } from "@/src/actions/auth/register.action";
+import { getProductsByPage } from "@/src/actions/products/get-products-by-page.action";
 
 
 /**
@@ -19,4 +20,5 @@ export const server = {
     loginUser,
     logout,
     registerUser,
+    getProductsByPage,
 };
