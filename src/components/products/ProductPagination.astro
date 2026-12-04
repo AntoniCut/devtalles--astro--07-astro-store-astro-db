@@ -1,0 +1,81 @@
+---
+
+/*
+    *  -------------------------------------------------------------------------------------------  *
+    *  -----  ProductPagination.astro  --  /src/components/products/ProductPagination.astro  -----  *
+    *  -------------------------------------------------------------------------------------------  *
+ */
+
+
+
+/**
+ * -----------------------------------
+ * -----  interface  -  `Props`  -----
+ * -----------------------------------
+ * - `propiedades de la paginación del catálogo`
+ */
+interface Props {
+
+    /** - `cantidad de páginas del catálogo` */
+    totalPages: number;
+}
+
+
+
+/** - `cantidad de páginas que llega desde la página` */
+const { totalPages } = Astro.props;
+
+/** - `página pedida en la URL` */
+const pageParam = Number(Astro.url.searchParams.get("page") ?? 1);
+
+/** - `hay una página anterior` */
+const hasPrevious = pageParam > 1;
+
+/** - `hay una página siguiente` */
+const hasNext = pageParam < totalPages;
+
+---
+
+<nav aria-label="Paginación">
+    <span>
+        {hasPrevious && <a href={`/?page=${pageParam - 1}`}>Anterior</a>}
+    </span>
+
+    <p>
+        Página {pageParam} de {totalPages}
+    </p>
+
+    <span>
+        {hasNext && <a href={`/?page=${pageParam + 1}`}>Siguiente</a>}
+    </span>
+</nav>
+
+<div aria-hidden="true"></div>
+
+<style>
+    @reference "../../styles/global.css";
+
+    nav {
+        @apply fixed inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center border-t border-neutral-200 bg-[#f9f9f9] px-5 py-4;
+    }
+
+    div {
+        @apply h-20;
+    }
+
+    span:first-child {
+        @apply justify-self-start;
+    }
+
+    p {
+        @apply text-center text-lg font-bold;
+    }
+
+    span:last-child {
+        @apply justify-self-end;
+    }
+
+    a {
+        @apply rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-800;
+    }
+</style>
