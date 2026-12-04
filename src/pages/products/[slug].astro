@@ -1,0 +1,271 @@
+---
+
+/*
+    *  ----------------------------------------------------------------  *
+    *  -----  [slug].astro  --  /src/pages/products/[slug].astro  -----  *
+    *  ----------------------------------------------------------------  *
+ */
+
+
+import Layout from "@/src/layouts/Layout.astro";
+import ProductSlideshow from "@/src/components/products/ProductSlideshow.astro";
+import { actions } from "astro:actions";
+
+
+/** - `slug del producto pedido en la URL` */
+const { slug } = Astro.params;
+
+/** - `resultado de la action del producto (SSR exige Astro.callAction)` */
+const { data, error } = await Astro.callAction(
+    actions.getProductBySlug,
+    slug ?? "",
+);
+
+//  -----  volver al catálogo si el producto no existe  -----
+if (error || !data)
+    //  -----  redirigir al listado  -----
+    return Astro.redirect("/404");
+
+/** - `producto e imágenes de la ficha` */
+const { product, images } = data;
+
+/** - `tallas del producto sin espacios` */
+const sizes = product.sizes.split(",").map((size) => size.trim());
+
+/** - `primera imagen del producto o el placeholder` */
+const cover = images[0]?.image ?? "no-image.png";
+
+/** - `ruta pública de la imagen principal` */
+const coverPath = cover.startsWith("http")
+    ? cover
+    : `/images/products/${cover}`;
+
+/** - `hay unidades disponibles` */
+const inStock = product.stock > 0;
+
+---
+
+<Layout
+    title={product.title}
+    description={product.description}
+    image={coverPath}
+>
+    <article
+        id="product-page"
+        class="grid w-full grid-cols-1 gap-4 md:grid-cols-3"
+        data-stock={product.stock}
+    >
+        <ProductSlideshow
+            images={images.map((image) => image.image)}
+            title={product.title}
+        />
+
+        <section aria-label="Detalles del producto">
+            <h1 class="text-2xl font-bold">{product.title}</h1>
+
+            <p class="font-bold">${product.price}</p>
+
+            <h2 class="mt-5 text-xl font-bold">Tallas</h2>
+
+            <ul class="mt-2 flex flex-wrap gap-3">
+                {sizes.map((size) => (
+                    <li>
+                        <button
+                            type="button"
+                            data-size={size}
+                            class="cursor-pointer hover:underline"
+                        >
+                            {size}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+
+            <h2 class="mt-5 text-xl font-bold">Cantidad</h2>
+
+            <div class="mt-2 flex items-center">
+                <button
+                    type="button"
+                    class="btn-quantity"
+                    data-quantity-direction="-1"
+                    aria-label="Restar una unidad"
+                >
+                    -
+                </button>
+
+                <input
+                    type="number"
+                    min="1"
+                    max={inStock ? product.stock : 1}
+                    value="1"
+                    data-quantity
+                    aria-label="Cantidad"
+                />
+
+                <button
+                    type="button"
+                    class="btn-quantity"
+                    data-quantity-direction="1"
+                    aria-label="Sumar una unidad"
+                >
+                    +
+                </button>
+            </div>
+
+            <button
+                type="button"
+                class="mt-5 w-full bg-blue-500 p-3 text-white disabled:bg-gray-500"
+                data-add-to-cart
+                disabled={!inStock}
+            >
+                {inStock ? "Añadir al carrito" : "Agotado"}
+            </button>
+
+            <h2 class="mt-10 text-xl font-bold">Descripción</h2>
+
+            <p class="mt-2">{product.description}</p>
+        </section>
+
+        <input type="hidden" id="product-id" value={product.id} />
+    </article>
+</Layout>
+
+<style>
+    @reference "../../styles/global.css";
+
+    .selected-size {
+        @apply font-bold text-blue-500 underline transition-all;
+    }
+
+    .btn-quantity {
+        @apply w-10 cursor-pointer border border-gray-300 p-2 text-center hover:bg-gray-100;
+    }
+
+    [data-quantity] {
+        @apply w-16 border border-gray-300 p-2 text-center;
+
+        -moz-appearance: textfield;
+    }
+
+    [data-quantity]::-webkit-outer-spin-button,
+    [data-quantity]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+
+<script>
+    /**
+     * ------------------------------------
+     * -----  `prepareProductPage()`  -----
+     * ------------------------------------
+     * - Engancha la selección de talla y el control de cantidad.
+     */
+    const prepareProductPage = (): void => {
+
+        /** - `ficha del producto de la visita actual` */
+        const productPage = document.getElementById(
+            "product-page",
+        ) as HTMLElement | null;
+
+        //  -----  si esta vista no tiene ficha, salir  -----
+        if (!productPage)
+            //  -----  salir  -----
+            return;
+
+        /** - `botones de talla` */
+        const sizeButtons =
+            productPage.querySelectorAll<HTMLButtonElement>("[data-size]");
+
+        /** - `campo de cantidad` */
+        const quantityInput =
+            productPage.querySelector<HTMLInputElement>("[data-quantity]");
+
+        /** - `botones de cantidad` */
+        const quantityButtons = productPage.querySelectorAll<HTMLButtonElement>(
+            "[data-quantity-direction]",
+        );
+
+        /** - `unidades disponibles en el inventario` */
+        const stock = Number(productPage.dataset.stock ?? "1");
+
+        /** - `cantidad visible en el campo` */
+        let quantity = 1;
+
+        /** - `ajusta la cantidad al rango permitido` */
+        const updateQuantity = (): void => {
+
+            //  -----  salir si la vista no tiene campo de cantidad  -----
+            if (!quantityInput)
+                //  -----  salir  -----
+                return;
+
+            //  -----  limitar la cantidad entre uno y el stock  -----
+            quantity = Math.min(Math.max(quantity, 1), Math.max(stock, 1));
+
+            //  -----  escribir la cantidad en el campo  -----
+            quantityInput.value = String(quantity);
+
+        };
+
+        //  -----  enganchar cada talla  -----
+        sizeButtons.forEach((button) => {
+
+            //  -----  seleccionar la talla pulsada  -----
+            button.addEventListener("click", () => {
+
+                //  -----  recorrer todas las tallas  -----
+                sizeButtons.forEach((sizeButton) => {
+
+                    //  -----  apagar la selección anterior  -----
+                    sizeButton.classList.remove("selected-size");
+
+                });
+
+                //  -----  marcar la talla pulsada  -----
+                button.classList.add("selected-size");
+
+            });
+
+        });
+
+        //  -----  si hay campo de cantidad con sus botones, engancharlos  -----
+        if (quantityInput && quantityButtons.length > 0) {
+            //  -----  escuchar cada botón de cantidad  -----
+            quantityButtons.forEach((button) => {
+
+                //  -----  sumar o restar unidades  -----
+                button.addEventListener("click", () => {
+
+                    /** - `dirección del botón pulsado` */
+                    const direction = Number(
+                        button.dataset.quantityDirection ?? "1",
+                    );
+
+                    //  -----  aplicar la dirección a la cantidad  -----
+                    quantity += direction;
+
+                    //  -----  ajustar y mostrar la cantidad  -----
+                    updateQuantity();
+
+                });
+
+            });
+
+            //  -----  ajustar una cantidad escrita a mano  -----
+            quantityInput.addEventListener("change", () => {
+
+                //  -----  leer la cantidad escrita  -----
+                quantity = Number(quantityInput.value);
+
+                //  -----  ajustar y mostrar la cantidad  -----
+                updateQuantity();
+
+            });
+        }
+
+    };
+
+    //  -----  preparar la ficha en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareProductPage);
+</script>

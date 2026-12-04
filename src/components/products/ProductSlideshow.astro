@@ -1,0 +1,264 @@
+---
+
+/*
+    *  -----------------------------------------------------------------------------------------  *
+    *  -----  ProductSlideshow.astro  --  /src/components/products/ProductSlideshow.astro  -----  *
+    *  -----------------------------------------------------------------------------------------  *
+ */
+
+
+
+/**
+ * -----------------------------------
+ * -----  interface  -  `Props`  -----
+ * -----------------------------------
+ * - `propiedades de la galería del producto`
+ */
+interface Props {
+
+    /** - `nombres de archivo o urls de las imágenes` */
+    images: string[];
+
+    /** - `nombre del producto para el texto alternativo` */
+    title: string;
+}
+
+
+
+/** - `imágenes y nombre recibidos desde la página` */
+const { images, title } = Astro.props;
+
+/** - `imágenes de la galería, con el placeholder cuando no hay ninguna` */
+const galleryImages = images.length > 0 ? images : ["no-image.png"];
+
+/** - `rutas públicas de las imágenes` */
+const fullImages = galleryImages.map((image) => {
+
+    /** - `nombre de archivo sin espacios` */
+    const fileName = image.trim();
+
+    //  -----  conservar una url absoluta  -----
+    if (fileName.startsWith("http"))
+        //  -----  devolver la url tal cual  -----
+        return fileName;
+
+    //  -----  devolver la ruta local del catálogo  -----
+    return `/images/products/${fileName}`;
+
+});
+
+---
+
+<section
+    class="relative md:col-span-2"
+    aria-label="Galería de imágenes del producto"
+    data-slideshow
+>
+    <ul
+        class="flex snap-x snap-mandatory overflow-x-auto"
+        data-slideshow-track
+        tabindex="0"
+    >
+        {fullImages.map((image, index) => (
+            <li class="w-full shrink-0 snap-center">
+                <img
+                    src={image}
+                    alt={`${title} - imagen ${index + 1}`}
+                    class="h-100 w-full object-contain px-10 md:h-150"
+                />
+            </li>
+        ))}
+    </ul>
+
+    {fullImages.length > 1 && (
+        <>
+            <button
+                type="button"
+                class="slideshow-arrow left-2"
+                data-slideshow-direction="-1"
+                aria-label="Imagen anterior"
+            >
+                ‹
+            </button>
+
+            <button
+                type="button"
+                class="slideshow-arrow right-2"
+                data-slideshow-direction="1"
+                aria-label="Imagen siguiente"
+            >
+                ›
+            </button>
+
+            <ul class="mt-4 flex justify-center gap-2">
+                {fullImages.map((_, index) => (
+                    <li>
+                        <button
+                            type="button"
+                            class="slideshow-dot"
+                            data-slideshow-dot={index}
+                            aria-label={`Ir a la imagen ${index + 1}`}
+                            aria-current={index === 0 ? "true" : "false"}
+                        />
+                    </li>
+                ))}
+            </ul>
+        </>
+    )}
+</section>
+
+<style>
+    @reference "../../styles/global.css";
+
+    .slideshow-arrow {
+        @apply absolute top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-2xl text-gray-800 shadow;
+    }
+
+    [data-slideshow-track] {
+        scrollbar-width: none;
+    }
+
+    [data-slideshow-track]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .slideshow-dot {
+        @apply h-2.5 w-2.5 cursor-pointer rounded-full bg-gray-300 transition-colors;
+    }
+
+    .slideshow-dot[aria-current="true"] {
+        @apply bg-blue-500;
+    }
+</style>
+
+<script>
+    /**
+     * -----------------------------------
+     * -----  `prepareSlideshows()`  -----
+     * -----------------------------------
+     * - Engancha las flechas y los puntos de cada galería de la página.
+     */
+    const prepareSlideshows = (): void => {
+
+        /** - `galerías presentes en la página` */
+        const slideshows =
+            document.querySelectorAll<HTMLElement>("[data-slideshow]");
+
+        //  -----  recorrer cada galería  -----
+        slideshows.forEach((slideshow) => {
+
+            /** - `pista desplazable con las imágenes` */
+            const track = slideshow.querySelector<HTMLElement>(
+                "[data-slideshow-track]",
+            );
+
+            /** - `flechas de la galería` */
+            const directionButtons =
+                slideshow.querySelectorAll<HTMLButtonElement>(
+                    "[data-slideshow-direction]",
+                );
+
+            /** - `puntos de la galería` */
+            const dots = slideshow.querySelectorAll<HTMLButtonElement>(
+                "[data-slideshow-dot]",
+            );
+
+            //  -----  sin pista no hay nada que mover  -----
+            if (!track)
+                //  -----  salir  -----
+                return;
+
+            /** - `índice de la imagen visible` */
+            let currentIndex = 0;
+
+            /** - `ancho de una imagen de la pista` */
+            const slideWidth = (): number => {
+
+                //  -----  devolver un ancho válido  -----
+                return track.clientWidth || 1;
+
+            };
+
+            /** - `muestra la imagen del índice indicado` */
+            const goTo = (index: number): void => {
+
+                //  -----  limitar el índice al rango de imágenes  -----
+                currentIndex = Math.min(
+                    Math.max(index, 0),
+                    slideshow.querySelectorAll("[data-slideshow-dot]").length -
+                        1,
+                );
+
+                //  -----  desplazar la pista hasta la imagen  -----
+                track.scrollTo({
+                    left: slideWidth() * currentIndex,
+                    behavior: "smooth",
+                });
+
+            };
+
+            /** - `marca el punto de la imagen visible` */
+            const markCurrent = (): void => {
+
+                //  -----  recorrer los puntos  -----
+                dots.forEach((dot, index) => {
+
+                    //  -----  activar el punto de la imagen visible  -----
+                    dot.setAttribute(
+                        "aria-current",
+                        index === currentIndex ? "true" : "false",
+                    );
+
+                });
+
+            };
+
+            //  -----  enganchar las flechas  -----
+            directionButtons.forEach((button) => {
+
+                //  -----  mover la galería según la flecha  -----
+                button.addEventListener("click", () => {
+
+                    /** - `dirección de la flecha pulsada` */
+                    const direction = Number(
+                        button.dataset.slideshowDirection ?? "1",
+                    );
+
+                    //  -----  mostrar la imagen siguiente o anterior  -----
+                    goTo(currentIndex + direction);
+
+                });
+
+            });
+
+            //  -----  enganchar los puntos  -----
+            dots.forEach((dot, index) => {
+
+                //  -----  mostrar la imagen del punto  -----
+                dot.addEventListener("click", () => {
+
+                    //  -----  saltar a la imagen elegida  -----
+                    goTo(index);
+
+                });
+
+            });
+
+            //  -----  seguir el desplazamiento con el dedo o la rueda  -----
+            track.addEventListener("scroll", () => {
+
+                //  -----  calcular la imagen más cercana  -----
+                currentIndex = Math.round(track.scrollLeft / slideWidth());
+
+                //  -----  marcar el punto correspondiente  -----
+                markCurrent();
+
+            });
+
+        });
+
+    };
+
+    //  -----  preparar las galerías en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareSlideshows);
+</script>

@@ -11,6 +11,7 @@ import Navbar from "@/src/components/shared/Navbar.astro";
 import "@/src/styles/global.css";
 
 
+
 /**
  * -----------------------------------
  * -----  interface  -  `Props`  -----
@@ -21,12 +22,27 @@ interface Props {
 
     /** - `título de la pestaña` */
     title?: string;
+
+    /** - `descripción para buscadores y redes sociales` */
+    description?: string;
+
+    /** - `imagen para buscadores y redes sociales` */
+    image?: string;
 }
 
 
 
-/** - `título de la página, con valor por defecto` */
-const { title = "Astro Store" } = Astro.props;
+/** - `datos del documento, con sus valores por defecto` */
+const {
+    title = "Astro Store",
+    description = "Tienda de ropa de Astro Store",
+    image = "/images/products/7654393-00-A_2_2000.jpg",
+} = Astro.props;
+
+/** - `url absoluta de la imagen para redes sociales` */
+const absoluteImage = image.startsWith("http")
+    ? image
+    : new URL(image, Astro.url).href;
 
 ---
 
@@ -37,6 +53,23 @@ const { title = "Astro Store" } = Astro.props;
         <meta name="viewport" content="width=device-width" />
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
+
+        <!-- metadatos para buscadores -->
+        <meta name="description" content={description} />
+
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={Astro.url.href} />
+        <meta property="og:image" content={absoluteImage} />
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={absoluteImage} />
+
         <ClientRouter />
     </head>
     <body>
