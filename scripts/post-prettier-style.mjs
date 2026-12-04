@@ -12,7 +12,7 @@ import { extname, join } from "node:path";
 const ROOT = process.cwd();
 
 /** @type {Set<string>} - `extensiones de archivos formateables` */
-const EXTENSIONS = new Set([".js", ".ts", ".astro", ".mjs"]);
+const EXTENSIONS = new Set([".js", ".ts", ".tsx", ".astro", ".mjs"]);
 
 /** @type {Set<string>} - `directorios ignorados` */
 const IGNORED_DIRS = new Set(["node_modules", "dist", ".astro"]);

@@ -16,6 +16,10 @@ import { defineConfig } from "astro/config";
 import auth from "auth-astro";
 
 
+//  -----  integración de react  -----
+import react from "@astrojs/react";
+
+
 //  -----  exportar la configuración de astro  -----
 export default defineConfig({
 
@@ -23,7 +27,7 @@ export default defineConfig({
 
     adapter: netlify(),
 
-    integrations: [db(), auth()],
+    integrations: [db(), auth(), react()],
 
     vite: {
         plugins: [tailwindcss()],

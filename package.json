@@ -11,23 +11,28 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "format": "prettier --write \"**/*.{js,ts,astro,mjs}\" && node scripts/post-prettier-style.mjs"
+    "format": "prettier --write \"**/*.{js,ts,tsx,astro,mjs}\" && node scripts/post-prettier-style.mjs"
   },
   "dependencies": {
     "@astrojs/db": "^0.21.3",
     "@astrojs/netlify": "^7.0.13",
+    "@astrojs/react": "5.0.7",
     "@auth/core": "^0.37.4",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "6.4.8",
     "auth-astro": "^4.2.0",
     "bcryptjs": "^3.0.3",
     "cookie": "^2.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sweetalert2": "^11.26.26",
     "tailwindcss": "^4.3.5",
     "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/uuid": "^11.0.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2"

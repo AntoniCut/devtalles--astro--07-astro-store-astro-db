@@ -9,6 +9,9 @@
 import Layout from "@/src/layouts/Layout.astro";
 
 
+import { ProductList } from "@/src/components/products/ProductList";
+
+
 import { actions } from "astro:actions";
 
 
@@ -41,13 +44,20 @@ if (data.products.length === 0) {
 <Layout>
     <h1 class="text-3xl">Listado de productos</h1>
 
-    <p class="my-4">
-        Página {pageParam} de {totalPages}
-    </p>
+    <ProductList client:visible products={products} />
 
-    <pre>
-        <code>
-            {JSON.stringify(products, null, 2)}
-        </code>
-    </pre>
+    <nav
+        class="my-8 flex items-center justify-center gap-6"
+        aria-label="Paginación"
+    >
+        {pageParam > 1 && <a href={`/?page=${pageParam - 1}`}>Anterior</a>}
+
+        <p>
+            Página {pageParam} de {totalPages}
+        </p>
+
+        {pageParam < totalPages && (
+            <a href={`/?page=${pageParam + 1}`}>Siguiente</a>
+        )}
+    </nav>
 </Layout>
