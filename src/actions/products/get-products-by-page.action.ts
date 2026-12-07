@@ -41,7 +41,7 @@ export const getProductsByPage = defineAction({
         //  -----  normalizar página inválida  -----
         page = page <= 0 ? 1 : page;
 
-        //  -----  contar registros totales  -----
+        //  -----  contar registros totales obtenidos de la tabla Product -----
         const [totalRecords] = await db
             .select({ count: count() })
             .from(Product);
@@ -57,15 +57,22 @@ export const getProductsByPage = defineAction({
             };
         }
 
-        //  -----  referencia: innerJoin (una fila por imagen; sin GROUP BY duplica productos)  -----
+        //log  -----  referencia: innerJoin (una fila por imagen; sin GROUP BY duplica productos)  -----
         // const products = await db
         //     .select()
         //     .from(Product)
         //     .innerJoin(ProductImage, eq(Product.id, ProductImage.productId))
         //     .limit(limit)
         //     .offset((page - 1) * limit);
+        //log  -------------------------------------------------------------------------------------------
 
-        /** - `SQL con subconsulta que concatena hasta 2 imágenes` */
+        /**
+         * -----------------------------------
+         * -----  `productsQuery = sql`  -----
+         * -----------------------------------
+         * - `SQL con subconsulta que concatena hasta 2 imágenes`
+         * -  `Función Helper`
+         */
         const productsQuery = sql`
             select a.*,
             ( select GROUP_CONCAT(image,',') from 
@@ -77,6 +84,10 @@ export const getProductsByPage = defineAction({
 
         //  -----  ejecutar la consulta  -----
         const { rows } = await db.run(productsQuery);
+
+        //log  -----  filas obtenidas  -----
+        console.log("rows => ", rows);
+        //log  ------------------------------
 
         //*  -----  mapear filas y placeholder de imagen  -----
 

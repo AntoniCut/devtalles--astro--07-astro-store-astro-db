@@ -4,7 +4,6 @@
     *  ----------------------------------------------------------------------------------------------------  *
  */
 
-
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro/zod";
 import { db, eq, Product, ProductImage } from "astro:db";
