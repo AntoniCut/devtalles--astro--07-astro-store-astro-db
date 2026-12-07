@@ -2405,6 +2405,99 @@ function fixAstroScriptLeadingBlank(content) {
 }
 
 /**
+ * ---------------------------------------------------
+ * -----  `fixAstroTemplateTagSpacing(content)`  -----
+ * ---------------------------------------------------
+ * Deja tres líneas en blanco encima de script y style, una bajo style y una antes de cada cierre.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con los saltos de script y style.
+ */
+function fixAstroTemplateTagSpacing(content) {
+
+    /** @type {RegExpMatchArray | null} - `frontmatter del archivo astro` */
+    const frontmatterMatch = content.match(/^---\n[\s\S]*?\n---\n/);
+
+    /** @type {string} - `frontmatter, con su salto final` */
+    const head = frontmatterMatch ? frontmatterMatch[0] : "";
+
+    /** @type {string} - `plantilla que sigue al frontmatter` */
+    const template = content.slice(head.length);
+
+    /** @type {string[]} - `líneas de la plantilla` */
+    const lines = template.split("\n");
+
+    /** @type {string[]} - `plantilla con los saltos ya puestos` */
+    const result = [];
+
+    //  -----  recorrer la plantilla  -----
+    for (
+        /** @type {number} */ let index = 0;
+        index < lines.length;
+        index += 1
+    ) {
+
+        /** @type {string} - `línea actual` */
+        const line = lines[index];
+
+        //  -----  una etiqueta script o style abre un bloque  -----
+        if (/^\s*<(?:script|style)\b/.test(line)) {
+
+            //  -----  quitar los saltos que ya había encima  -----
+            while (result.length > 0 && result[result.length - 1].trim() === "") {
+
+                //  -----  descartar el salto previo  -----
+                result.pop();
+
+            }
+
+            //  -----  dejar tres saltos encima de la etiqueta  -----
+            result.push("", "", "");
+
+        }
+
+        //  -----  el cierre de script o style lleva un salto antes  -----
+        if (/^\s*<\/(?:script|style)>\s*$/.test(line)) {
+
+            //  -----  quitar los saltos que ya había antes del cierre  -----
+            while (result.length > 0 && result[result.length - 1].trim() === "") {
+
+                //  -----  descartar el salto previo  -----
+                result.pop();
+
+            }
+
+            //  -----  dejar un salto antes de la etiqueta de cierre  -----
+            result.push("");
+
+        }
+
+        //  -----  conservar la línea  -----
+        result.push(line);
+
+        //  -----  la etiqueta style ya cerró en esta línea  -----
+        if (/^\s*<style\b[^>]*>\s*$/.test(line)) {
+
+            //  -----  saltar los saltos que ya había debajo  -----
+            while (index + 1 < lines.length && lines[index + 1].trim() === "") {
+
+                //  -----  avanzar hasta el contenido del style  -----
+                index += 1;
+
+            }
+
+            //  -----  dejar un salto justo debajo de la etiqueta  -----
+            result.push("");
+
+        }
+
+    }
+
+    //  -----  devolver el archivo con los saltos de script y style  -----
+    return head + result.join("\n");
+
+}
+
+/**
  * ----------------------------------------------------
  * -----  `applyProjectStyle(content, filePath)`  -----
  * ----------------------------------------------------
@@ -2467,6 +2560,9 @@ function applyProjectStyle(content, filePath) {
     //  -----  agrupar los imports de cada script de astro  -----
     if (filePath.endsWith(".astro")) {
         formatted = fixAstroScriptImports(formatted);
+
+        //  -----  dejar los saltos de script y style  -----
+        formatted = fixAstroTemplateTagSpacing(formatted);
     }
 
     //  -----  devolver contenido con estilo del proyecto  -----

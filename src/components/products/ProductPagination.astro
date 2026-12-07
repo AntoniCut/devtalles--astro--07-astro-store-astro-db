@@ -38,7 +38,6 @@ const currentPage = Math.max(
 /** - `ruta de la página actual` */
 const pathname = Astro.url.pathname;
 
-
 ---
 
 <nav
@@ -78,7 +77,10 @@ const pathname = Astro.url.pathname;
 
 <div aria-hidden="true"></div>
 
+
+
 <style>
+
     @reference "../../styles/global.css";
 
     nav {
@@ -116,7 +118,10 @@ const pathname = Astro.url.pathname;
     a[aria-disabled="true"] {
         @apply pointer-events-none opacity-60;
     }
+
 </style>
+
+
 
 <script>
 
@@ -404,4 +409,5 @@ const pathname = Astro.url.pathname;
 
     //  -----  preparar la barra en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareCatalogPagination);
+
 </script>

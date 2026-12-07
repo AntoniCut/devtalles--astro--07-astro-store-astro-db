@@ -107,7 +107,10 @@ const fullImages = galleryImages.map((image) => {
     )}
 </section>
 
+
+
 <style>
+
     @reference "../../styles/global.css";
 
     .slideshow-arrow {
@@ -129,7 +132,10 @@ const fullImages = galleryImages.map((image) => {
     .slideshow-dot[aria-current="true"] {
         @apply bg-blue-500;
     }
+
 </style>
+
+
 
 <script>
     /**
@@ -261,4 +267,5 @@ const fullImages = galleryImages.map((image) => {
 
     //  -----  preparar las galerías en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareSlideshows);
+
 </script>

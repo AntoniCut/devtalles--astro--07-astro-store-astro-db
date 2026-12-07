@@ -45,6 +45,9 @@ const { isLoggedIn, isAdmin } = Astro.locals;
         </ul>
     </div>
 </nav>
+
+
+
 <script>
 
     //  -----  cargar el cierre de sesión de auth.js en el cliente  -----
@@ -84,4 +87,5 @@ const { isLoggedIn, isAdmin } = Astro.locals;
 
     //  -----  preparar la barra en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareNavbar);
+
 </script>
