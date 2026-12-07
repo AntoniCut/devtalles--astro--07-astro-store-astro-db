@@ -210,6 +210,213 @@ function fixBlankAfterBanner(content) {
 }
 
 /**
+ * -------------------------------------
+ * -----  `groupImports(content)`  -----
+ * -------------------------------------
+ * Quita las líneas en blanco entre imports consecutivos.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con los imports consecutivos en un solo bloque.
+ */
+function groupImports(content) {
+
+    //  -----  unir imports separados solo por líneas en blanco  -----
+    return content.replace(/^(import[\s\S]*?;)\n+(?=import\s)/gm, "$1\n");
+
+}
+
+/**
+ * ----------------------------------------
+ * -----  `groupScriptImports(body)`  -----
+ * ----------------------------------------
+ * Agrupa los imports sin comentario de un script y separa el primero de la etiqueta.
+ * @param {string} body - Contenido interno de la etiqueta script.
+ * @returns {string} - Cuerpo del script con los imports agrupados.
+ */
+function groupScriptImports(body) {
+
+    /** @type {string[]} - `líneas del script` */
+    const lines = body.split("\n");
+
+    /** @type {number} - `índice del primer import` */
+    const firstImport = lines.findIndex((line) => /^\s*import(?:\s|\{|\*|["'])/.test(line));
+
+    //  -----  un script sin imports no cambia  -----
+    if (firstImport === -1) {
+        //  -----  devolver el cuerpo igual  -----
+        return body;
+    }
+
+    /** @type {number} - `índice donde empieza el comentario del primer import, o el import` */
+    let firstLead = firstImport;
+
+    /** @type {number} - `cursor para subir por el comentario` */
+    let commentCursor = firstImport - 1;
+
+    //  -----  saltar las líneas en blanco pegadas al primer import  -----
+    while (commentCursor >= 0 && lines[commentCursor].trim() === "") {
+        commentCursor -= 1;
+    }
+
+    //  -----  incluir el comentario que está encima del primer import  -----
+    while (commentCursor >= 0 && isCommentLine(lines[commentCursor])) {
+        firstLead = commentCursor;
+        commentCursor -= 1;
+    }
+
+    /** @type {string[]} - `texto anterior al primer import` */
+    const prefix = lines.slice(0, firstLead);
+
+    /** @type {boolean} - `true si antes del primer import hay código` */
+    const prefixHasCode = prefix.some((line) => line.trim() !== "");
+
+    /** @type {{ hasComment: boolean, lines: string[] }[]} - `imports del script con su comentario` */
+    const units = [];
+
+    /** @type {number} - `índice de lectura del cuerpo` */
+    let cursor = firstLead;
+
+    //  -----  tomar cada import mientras sigan al inicio del script  -----
+    while (cursor < lines.length) {
+        /** @type {number} - `índice del siguiente contenido` */
+        let scan = cursor;
+
+        //  -----  saltar el hueco que separa este import del anterior  -----
+        while (scan < lines.length && lines[scan].trim() === "") {
+            scan += 1;
+        }
+
+        //  -----  el script ya no sigue en la zona de imports  -----
+        if (scan >= lines.length) {
+            //  -----  dejar el resto para después  -----
+            break;
+        }
+
+        /** @type {number} - `inicio del comentario de este import` */
+        let lead = scan;
+
+        /** @type {number} - `inicio de la sentencia import` */
+        let importAt = scan;
+
+        //  -----  este import trae un comentario encima  -----
+        if (isCommentLine(lines[scan])) {
+            /** @type {number} - `fin del bloque de comentario` */
+            let afterComment = scan;
+
+            //  -----  consumir las líneas del comentario  -----
+            while (afterComment < lines.length && isCommentLine(lines[afterComment])) {
+                afterComment += 1;
+            }
+
+            /** @type {number} - `primera línea con texto tras el comentario` */
+            let afterBlank = afterComment;
+
+            //  -----  saltar el hueco entre el comentario y el import  -----
+            while (afterBlank < lines.length && lines[afterBlank].trim() === "") {
+                afterBlank += 1;
+            }
+
+            //  -----  el comentario no pertenece a un import  -----
+            if (afterBlank >= lines.length || !/^\s*import(?:\s|\{|\*|["'])/.test(lines[afterBlank])) {
+                //  -----  dejar este comentario en el resto del script  -----
+                break;
+            }
+
+            importAt = afterBlank;
+        }
+        //  -----  la siguiente sentencia ya no es un import  -----
+        else if (!/^\s*import(?:\s|\{|\*|["'])/.test(lines[scan])) {
+            //  -----  dejar el resto del script  -----
+            break;
+        }
+
+        /** @type {number} - `última línea de la sentencia import` */
+        let importEnd = importAt;
+
+        //  -----  incluir las líneas de un import partido  -----
+        while (importEnd + 1 < lines.length && !lines[importEnd].trim().endsWith(";")) {
+            importEnd += 1;
+        }
+
+        /** @type {string[]} - `comentario del import, sin líneas en blanco` */
+        const commentLines = lines.slice(lead, importAt).filter((line) => line.trim() !== "");
+
+        //  -----  guardar el import y si trae comentario  -----
+        units.push({
+
+            hasComment: commentLines.length > 0,
+            lines: [...commentLines, ...lines.slice(importAt, importEnd + 1)],
+
+        });
+
+        cursor = importEnd + 1;
+    }
+
+    /** @type {string[]} - `cuerpo reescrito` */
+    const emitted = [];
+
+    //  -----  dejar una línea en blanco entre la etiqueta y el primer import  -----
+    if (!prefixHasCode) {
+        emitted.push("");
+        emitted.push("");
+    }
+    //  -----  conservar el código que ya había antes del primer import  -----
+    else {
+        emitted.push(...prefix);
+    }
+
+    //  -----  escribir cada import  -----
+    for (
+        /** @type {number} */ let index = 0;
+        index < units.length;
+        index += 1
+    ) {
+        /** @type {{ hasComment: boolean, lines: string[] }} - `import actual` */
+        const unit = units[index];
+
+        //  -----  un comentario separa este import del grupo anterior  -----
+        if (index > 0 && unit.hasComment) {
+            emitted.push("");
+        }
+
+        emitted.push(...unit.lines);
+    }
+
+    //  -----  conservar el resto del script  -----
+    emitted.push(...lines.slice(cursor));
+
+    //  -----  devolver el cuerpo del script  -----
+    return emitted.join("\n");
+
+}
+
+/**
+ * ----------------------------------------------
+ * -----  `fixAstroScriptImports(content)`  -----
+ * ----------------------------------------------
+ * Aplica la agrupación de imports dentro de cada etiqueta script.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con los imports de cada script agrupados.
+ */
+function fixAstroScriptImports(content) {
+
+    //  -----  reescribir cada etiqueta script  -----
+    return content.replace(
+        /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
+        (
+            /** @type {string} */ _match,
+            /** @type {string} */ attrs,
+            /** @type {string} */ body,
+        ) => {
+
+            //  -----  agrupar los imports de este script  -----
+            return `<script${attrs}>${groupScriptImports(body)}</script>`;
+
+        },
+    );
+
+}
+
+/**
  * ---------------------------------------------------
  * -----  `fixAstroFrontmatterSpacing(content)`  -----
  * ---------------------------------------------------
@@ -2214,6 +2421,12 @@ function applyProjectStyle(content, filePath) {
     formatted = fixBannerIndent(formatted);
     //  -----  añadir línea en blanco tras el banner  -----
     formatted = fixBlankAfterBanner(formatted);
+
+    //  -----  agrupar los imports de cada archivo typescript y tsx  -----
+    if (extname(filePath) === ".ts" || extname(filePath) === ".tsx") {
+        formatted = groupImports(formatted);
+    }
+
     //  -----  normalizar líneas en blanco tras imports  -----
     formatted = fixDoubleBlankAfterImports(formatted);
     //  -----  normalizar líneas en blanco antes de export  -----
@@ -2250,6 +2463,11 @@ function applyProjectStyle(content, filePath) {
 
     //  -----  pegar el comentario descriptivo a la instrucción  -----
     formatted = fixBlankAfterDescriptionComment(formatted);
+
+    //  -----  agrupar los imports de cada script de astro  -----
+    if (filePath.endsWith(".astro")) {
+        formatted = fixAstroScriptImports(formatted);
+    }
 
     //  -----  devolver contenido con estilo del proyecto  -----
     return formatted;

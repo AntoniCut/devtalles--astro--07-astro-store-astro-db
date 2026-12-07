@@ -34,7 +34,7 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
     /** - `rutas públicas de las imágenes del producto` */
     const images = product.images.split(",").map((image) => {
 
-        /** - `nombre de archivo sin espacios` */
+        /** - `nombre de archivo de la imagen sin espacios` */
         const fileName = image.trim();
 
         //  -----  conservar una url absoluta  -----
@@ -43,7 +43,7 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
             return fileName;
 
         //  -----  devolver la ruta local del catálogo  -----
-        return `/images/products/${fileName}`;
+        return `${import.meta.env.PUBLIC_URL}/images/products/${fileName}`;
 
     });
 
@@ -56,7 +56,12 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
     /** - `imagen que se está mostrando` */
     const [currentImage, setCurrentImage] = useState(cover);
 
-    /** - `mostrar la segunda imagen al pasar el mouse` */
+    /** 
+     * ----------------------------------
+     * -----  `showAlternate = ()`  -----
+     * ----------------------------------
+     * - Muestra la segunda imagen al pasar el mouse.
+     */
     const showAlternate = (): void => {
 
         //  -----  mostrar la segunda imagen  -----
@@ -64,7 +69,12 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
 
     };
 
-    /** - `volver a la primera imagen al salir el mouse` */
+    /** 
+     * ------------------------------
+     * -----  `showCover = ()`  -----
+     * ------------------------------
+     * - Vuelve a la primera imagen al salir el mouse.
+     */
     const showCover = (): void => {
 
         //  -----  volver a la primera imagen  -----
@@ -86,7 +96,7 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
                     onMouseEnter={showAlternate}
                     onMouseLeave={showCover}
                 />
-                <h2 className="text-lg font-semibold">{product.title}</h2>
+                <h4 className="text-lg font-semibold">{product.title}</h4>
                 <p>${product.price}</p>
             </a>
         </article>

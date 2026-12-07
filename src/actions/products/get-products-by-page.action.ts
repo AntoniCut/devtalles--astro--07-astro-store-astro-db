@@ -5,14 +5,8 @@
  */
 
 import type { ProductWithImages } from "@/src/interfaces/product-with-images.interface";
-
-
 import { defineAction } from "astro:actions";
-
-
 import { z } from "astro/zod";
-
-
 import { count, db, eq, Product, ProductImage, sql } from "astro:db";
 
 

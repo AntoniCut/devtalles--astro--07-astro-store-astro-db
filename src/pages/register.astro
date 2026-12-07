@@ -149,11 +149,11 @@ const rememberMe = !!email;
 </AuthLayout>
 
 <script>
+
     import { actions, isInputError } from "astro:actions";
 
     //  -----  cargar el ingreso de auth.js en el cliente  -----
     import { signIn } from "auth-astro/client";
-
     import Swal from "sweetalert2";
 
     /**

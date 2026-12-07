@@ -28,11 +28,16 @@ const { totalPages } = Astro.props;
 /** - `página pedida en la URL` */
 const pageParam = Number(Astro.url.searchParams.get("page") ?? 1);
 
-/** - `hay una página anterior` */
-const hasPrevious = pageParam > 1;
 
-/** - `hay una página siguiente` */
-const hasNext = pageParam < totalPages;
+/** - `página actual` */
+const currentPage = Math.max( 
+    (pageParam > totalPages) ? totalPages : pageParam, 
+    1
+);
+
+/** - `ruta de la página actual` */
+const pathname = Astro.url.pathname;
+
 
 ---
 
@@ -42,26 +47,30 @@ const hasNext = pageParam < totalPages;
     data-page={pageParam}
     data-total-pages={totalPages}
 >
+
+    <!-- Anterior -->
     <span>
         <a
             id="catalog-prev"
-            href={`/?page=${pageParam - 1}`}
-            hidden={!hasPrevious}
+            href={`${pathname}?page=${pageParam - 1}`}
+            hidden={currentPage <= 1}
         >
             Anterior
         </a>
     </span>
 
+    <!-- Página actual -->
     <div>
         <p id="catalog-page-label">
-            Página {pageParam} de {totalPages}
+            Página {currentPage} de {totalPages}
         </p>
 
         <p id="catalog-page-error" role="alert" hidden></p>
     </div>
 
+    <!-- Siguiente -->
     <span>
-        <a id="catalog-next" href={`/?page=${pageParam + 1}`} hidden={!hasNext}>
+        <a id="catalog-next" href={`${pathname}?page=${pageParam + 1}`} hidden={currentPage >= totalPages}>
             Siguiente
         </a>
     </span>
@@ -110,8 +119,8 @@ const hasNext = pageParam < totalPages;
 </style>
 
 <script>
-    import { actions } from "astro:actions";
 
+    import { actions } from "astro:actions";
     import { catalogPageEventName } from "@/src/components/products/catalog-page";
 
     /** - `cancela los listeners de la barra anterior` */
