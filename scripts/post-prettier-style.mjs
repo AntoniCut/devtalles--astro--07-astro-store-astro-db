@@ -218,10 +218,8 @@ function fixBlankAfterBanner(content) {
  * @returns {string} - Contenido con los imports consecutivos en un solo bloque.
  */
 function groupImports(content) {
-
     //  -----  unir imports separados solo por líneas en blanco  -----
     return content.replace(/^(import[\s\S]*?;)\n+(?=import\s)/gm, "$1\n");
-
 }
 
 /**
@@ -233,12 +231,13 @@ function groupImports(content) {
  * @returns {string} - Cuerpo del script con los imports agrupados.
  */
 function groupScriptImports(body) {
-
     /** @type {string[]} - `líneas del script` */
     const lines = body.split("\n");
 
     /** @type {number} - `índice del primer import` */
-    const firstImport = lines.findIndex((line) => /^\s*import(?:\s|\{|\*|["'])/.test(line));
+    const firstImport = lines.findIndex((line) =>
+        /^\s*import(?:\s|\{|\*|["'])/.test(line),
+    );
 
     //  -----  un script sin imports no cambia  -----
     if (firstImport === -1) {
@@ -303,7 +302,10 @@ function groupScriptImports(body) {
             let afterComment = scan;
 
             //  -----  consumir las líneas del comentario  -----
-            while (afterComment < lines.length && isCommentLine(lines[afterComment])) {
+            while (
+                afterComment < lines.length &&
+                isCommentLine(lines[afterComment])
+            ) {
                 afterComment += 1;
             }
 
@@ -311,12 +313,18 @@ function groupScriptImports(body) {
             let afterBlank = afterComment;
 
             //  -----  saltar el hueco entre el comentario y el import  -----
-            while (afterBlank < lines.length && lines[afterBlank].trim() === "") {
+            while (
+                afterBlank < lines.length &&
+                lines[afterBlank].trim() === ""
+            ) {
                 afterBlank += 1;
             }
 
             //  -----  el comentario no pertenece a un import  -----
-            if (afterBlank >= lines.length || !/^\s*import(?:\s|\{|\*|["'])/.test(lines[afterBlank])) {
+            if (
+                afterBlank >= lines.length ||
+                !/^\s*import(?:\s|\{|\*|["'])/.test(lines[afterBlank])
+            ) {
                 //  -----  dejar este comentario en el resto del script  -----
                 break;
             }
@@ -333,12 +341,17 @@ function groupScriptImports(body) {
         let importEnd = importAt;
 
         //  -----  incluir las líneas de un import partido  -----
-        while (importEnd + 1 < lines.length && !lines[importEnd].trim().endsWith(";")) {
+        while (
+            importEnd + 1 < lines.length &&
+            !lines[importEnd].trim().endsWith(";")
+        ) {
             importEnd += 1;
         }
 
         /** @type {string[]} - `comentario del import, sin líneas en blanco` */
-        const commentLines = lines.slice(lead, importAt).filter((line) => line.trim() !== "");
+        const commentLines = lines
+            .slice(lead, importAt)
+            .filter((line) => line.trim() !== "");
 
         //  -----  guardar el import y si trae comentario  -----
         units.push({
@@ -386,7 +399,6 @@ function groupScriptImports(body) {
 
     //  -----  devolver el cuerpo del script  -----
     return emitted.join("\n");
-
 }
 
 /**
@@ -398,7 +410,6 @@ function groupScriptImports(body) {
  * @returns {string} - Contenido con los imports de cada script agrupados.
  */
 function fixAstroScriptImports(content) {
-
     //  -----  reescribir cada etiqueta script  -----
     return content.replace(
         /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
@@ -413,7 +424,6 @@ function fixAstroScriptImports(content) {
 
         },
     );
-
 }
 
 /**
@@ -2413,7 +2423,6 @@ function fixAstroScriptLeadingBlank(content) {
  * @returns {string} - Contenido con los saltos de script y style.
  */
 function fixAstroTemplateTagSpacing(content) {
-
     /** @type {RegExpMatchArray | null} - `frontmatter del archivo astro` */
     const frontmatterMatch = content.match(/^---\n[\s\S]*?\n---\n/);
 
@@ -2435,40 +2444,37 @@ function fixAstroTemplateTagSpacing(content) {
         index < lines.length;
         index += 1
     ) {
-
         /** @type {string} - `línea actual` */
         const line = lines[index];
 
         //  -----  una etiqueta script o style abre un bloque  -----
         if (/^\s*<(?:script|style)\b/.test(line)) {
-
             //  -----  quitar los saltos que ya había encima  -----
-            while (result.length > 0 && result[result.length - 1].trim() === "") {
-
+            while (
+                result.length > 0 &&
+                result[result.length - 1].trim() === ""
+            ) {
                 //  -----  descartar el salto previo  -----
                 result.pop();
-
             }
 
             //  -----  dejar tres saltos encima de la etiqueta  -----
             result.push("", "", "");
-
         }
 
         //  -----  el cierre de script o style lleva un salto antes  -----
         if (/^\s*<\/(?:script|style)>\s*$/.test(line)) {
-
             //  -----  quitar los saltos que ya había antes del cierre  -----
-            while (result.length > 0 && result[result.length - 1].trim() === "") {
-
+            while (
+                result.length > 0 &&
+                result[result.length - 1].trim() === ""
+            ) {
                 //  -----  descartar el salto previo  -----
                 result.pop();
-
             }
 
             //  -----  dejar un salto antes de la etiqueta de cierre  -----
             result.push("");
-
         }
 
         //  -----  conservar la línea  -----
@@ -2476,25 +2482,512 @@ function fixAstroTemplateTagSpacing(content) {
 
         //  -----  la etiqueta style ya cerró en esta línea  -----
         if (/^\s*<style\b[^>]*>\s*$/.test(line)) {
-
             //  -----  saltar los saltos que ya había debajo  -----
             while (index + 1 < lines.length && lines[index + 1].trim() === "") {
-
                 //  -----  avanzar hasta el contenido del style  -----
                 index += 1;
-
             }
 
             //  -----  dejar un salto justo debajo de la etiqueta  -----
             result.push("");
-
         }
-
     }
 
     //  -----  devolver el archivo con los saltos de script y style  -----
     return head + result.join("\n");
+}
 
+/**
+ * ------------------------------------------
+ * -----  `lineIndexAt(source, index)`  -----
+ * ------------------------------------------
+ * Devuelve la línea que contiene un índice del texto.
+ * @param {string} source - Texto completo.
+ * @param {number} index - Índice del carácter.
+ * @returns {number} - Línea del carácter, empezando en cero.
+ */
+function lineIndexAt(source, index) {
+    //  -----  contar los saltos que hay antes del índice  -----
+    return source.slice(0, index).split("\n").length - 1;
+}
+
+/**
+ * ---------------------------------------------
+ * -----  `readOpeningTag(source, start)`  -----
+ * ---------------------------------------------
+ * Lee una etiqueta de apertura y dice si se cierra sola.
+ * @param {string} source - Plantilla del archivo.
+ * @param {number} start - Índice del `<` de apertura.
+ * @returns {{ end: number, selfClosing: boolean } | null} - Cierre de la apertura, o null.
+ */
+function readOpeningTag(source, start) {
+    /** @type {number} - `índice del carácter actual` */
+    let index = start + 1;
+
+    /** @type {string} - `comilla abierta, si hay una` */
+    let quote = "";
+
+    /** @type {number} - `llaves abiertas de una expresión` */
+    let braces = 0;
+
+    //  -----  avanzar hasta el cierre de la etiqueta de apertura  -----
+    while (index < source.length) {
+        /** @type {string} - `carácter actual` */
+        const char = source[index];
+
+        //  -----  una comilla se lee hasta su pareja  -----
+        if (quote) {
+            //  -----  saltar el carácter escapado  -----
+            if (char === "\\") {
+                //  -----  avanzar dos posiciones  -----
+                index += 2;
+
+                //  -----  seguir dentro de la comilla  -----
+                continue;
+            }
+
+            //  -----  cerrar la comilla  -----
+            if (char === quote) {
+                //  -----  volver al texto normal  -----
+                quote = "";
+            }
+
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  abrir una comilla  -----
+        if (char === '"' || char === "'" || char === "`") {
+            //  -----  recordar qué comilla se abrió  -----
+            quote = char;
+
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  una llave abre una expresión  -----
+        if (char === "{") {
+            //  -----  anotar la expresión abierta  -----
+            braces += 1;
+
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  una llave cierra una expresión  -----
+        if (char === "}") {
+            //  -----  cerrar la expresión sin pasar de cero  -----
+            braces = Math.max(0, braces - 1);
+
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  el `>` fuera de una expresión cierra la apertura  -----
+        if (braces === 0 && char === ">") {
+            /** @type {number} - `índice del carácter previo que no es espacio` */
+            let lookBehind = index - 1;
+
+            //  -----  ignorar espacios antes del cierre  -----
+            while (lookBehind > start && /\s/.test(source[lookBehind])) {
+                //  -----  retroceder un carácter  -----
+                lookBehind -= 1;
+            }
+
+            //  -----  devolver el cierre y si la etiqueta se cierra sola  -----
+            return {
+                end: index,
+                selfClosing: source[lookBehind] === "/",
+            };
+        }
+
+        //  -----  avanzar un carácter  -----
+        index += 1;
+    }
+
+    //  -----  la apertura no tiene cierre  -----
+    return null;
+}
+
+/**
+ * ----------------------------------------------------------
+ * -----  `findClosingTag(source, tagName, fromIndex)`  -----
+ * ----------------------------------------------------------
+ * Busca el cierre que corresponde a una etiqueta ya abierta.
+ * @param {string} source - Plantilla del archivo.
+ * @param {string} tagName - Nombre de la etiqueta.
+ * @param {number} fromIndex - Índice donde empieza el interior.
+ * @returns {number | null} - Índice del `<` de cierre, o null.
+ */
+function findClosingTag(source, tagName, fromIndex) {
+    /** @type {string} - `nombre escapado para la expresión regular` */
+    const escapedName = tagName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    /** @type {RegExp} - `apertura de la misma etiqueta` */
+    const openPattern = new RegExp(`^<${escapedName}(?=[\\s>/])`);
+
+    /** @type {RegExp} - `cierre de la misma etiqueta` */
+    const closePattern = new RegExp(`^</${escapedName}(?=[\\s>])`);
+
+    /** @type {number} - `índice del carácter actual` */
+    let index = fromIndex;
+
+    /** @type {number} - `etiquetas de este nombre que siguen abiertas` */
+    let depth = 1;
+
+    /** @type {string} - `comilla abierta, si hay una` */
+    let quote = "";
+
+    //  -----  recorrer el interior hasta el cierre de la etiqueta  -----
+    while (index < source.length) {
+        /** @type {string} - `carácter actual` */
+        const char = source[index];
+
+        //  -----  una comilla se lee hasta su pareja  -----
+        if (quote) {
+            //  -----  saltar el carácter escapado  -----
+            if (char === "\\") {
+                //  -----  avanzar dos posiciones  -----
+                index += 2;
+
+                //  -----  seguir dentro de la comilla  -----
+                continue;
+            }
+
+            //  -----  cerrar la comilla  -----
+            if (char === quote) {
+                //  -----  volver al texto normal  -----
+                quote = "";
+            }
+
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  abrir una comilla  -----
+        if (char === '"' || char === "'" || char === "`") {
+            //  -----  recordar qué comilla se abrió  -----
+            quote = char;
+
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  saltar un comentario html  -----
+        if (source.startsWith("<!--", index)) {
+            /** @type {number} - `fin del comentario` */
+            const commentEnd = source.indexOf("-->", index + 4);
+
+            //  -----  el comentario no termina  -----
+            if (commentEnd === -1) {
+                //  -----  no hay cierre fiable  -----
+                return null;
+            }
+
+            //  -----  continuar después del comentario  -----
+            index = commentEnd + 3;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  un carácter que no abre etiqueta  -----
+        if (char !== "<") {
+            //  -----  avanzar un carácter  -----
+            index += 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        /** @type {string} - `texto desde este `<`` */
+        const rest = source.slice(index);
+
+        //  -----  un cierre de esta etiqueta baja la profundidad  -----
+        if (closePattern.test(rest)) {
+            //  -----  cerrar una etiqueta de este nombre  -----
+            depth -= 1;
+
+            //  -----  este es el cierre que buscamos  -----
+            if (depth === 0) {
+                //  -----  devolver el índice del cierre  -----
+                return index;
+            }
+
+            /** @type {number} - `fin de esta etiqueta de cierre` */
+            const tagEnd = source.indexOf(">", index);
+
+            //  -----  continuar después de este cierre  -----
+            index = tagEnd === -1 ? source.length : tagEnd + 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  otra apertura del mismo nombre sube la profundidad  -----
+        if (openPattern.test(rest)) {
+            /** @type {{ end: number, selfClosing: boolean } | null} - `apertura anidada` */
+            const opened = readOpeningTag(source, index);
+
+            //  -----  la apertura anidada no se puede leer  -----
+            if (!opened) {
+                //  -----  no hay cierre fiable  -----
+                return null;
+            }
+
+            //  -----  una etiqueta con cuerpo sigue abierta  -----
+            if (!opened.selfClosing) {
+                //  -----  anotar la etiqueta anidada  -----
+                depth += 1;
+            }
+
+            //  -----  continuar después de la apertura  -----
+            index = opened.end + 1;
+
+            //  -----  seguir leyendo  -----
+            continue;
+        }
+
+        //  -----  avanzar un carácter  -----
+        index += 1;
+    }
+
+    //  -----  la etiqueta no se cierra  -----
+    return null;
+}
+
+/**
+ * ----------------------------------------------
+ * -----  `findAstroRootWrapper(template)`  -----
+ * ----------------------------------------------
+ * Localiza la etiqueta que envuelve el resto de la plantilla.
+ * @param {string} template - Plantilla que sigue al frontmatter.
+ * @returns {{ openEnd: number, closeAt: number } | null} - Apertura y cierre, o null.
+ */
+function findAstroRootWrapper(template) {
+    /** @type {number} - `índice de búsqueda` */
+    let index = 0;
+
+    //  -----  saltar lo que no envuelve la plantilla  -----
+    while (index < template.length) {
+        //  -----  saltar espacios y saltos  -----
+        while (index < template.length && /\s/.test(template[index])) {
+            //  -----  avanzar un carácter  -----
+            index += 1;
+        }
+
+        //  -----  no queda plantilla  -----
+        if (index >= template.length) {
+            //  -----  no hay etiqueta envolvente  -----
+            return null;
+        }
+
+        //  -----  saltar un comentario html  -----
+        if (template.startsWith("<!--", index)) {
+            /** @type {number} - `fin del comentario` */
+            const commentEnd = template.indexOf("-->", index + 4);
+
+            //  -----  el comentario no termina  -----
+            if (commentEnd === -1) {
+                //  -----  no hay etiqueta envolvente  -----
+                return null;
+            }
+
+            //  -----  continuar después del comentario  -----
+            index = commentEnd + 3;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        //  -----  saltar el doctype  -----
+        if (/^<!doctype\b/i.test(template.slice(index))) {
+            /** @type {number} - `fin del doctype` */
+            const doctypeEnd = template.indexOf(">", index);
+
+            //  -----  el doctype no termina  -----
+            if (doctypeEnd === -1) {
+                //  -----  no hay etiqueta envolvente  -----
+                return null;
+            }
+
+            //  -----  continuar después del doctype  -----
+            index = doctypeEnd + 1;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        /** @type {RegExpMatchArray | null} - `nombre de la etiqueta` */
+        const nameMatch = template.slice(index).match(/^<([A-Za-z][\w:.-]*)\b/);
+
+        //  -----  lo que sigue no es una etiqueta  -----
+        if (!nameMatch) {
+            //  -----  no hay etiqueta envolvente  -----
+            return null;
+        }
+
+        /** @type {string} - `nombre de la etiqueta` */
+        const tagName = nameMatch[1];
+
+        /** @type {{ end: number, selfClosing: boolean } | null} - `apertura leída` */
+        const opened = readOpeningTag(template, index);
+
+        //  -----  la apertura no se puede leer  -----
+        if (!opened) {
+            //  -----  no hay etiqueta envolvente  -----
+            return null;
+        }
+
+        //  -----  script y style tienen su propio espaciado  -----
+        if (tagName === "script" || tagName === "style") {
+            //  -----  una etiqueta vacía se salta entera  -----
+            if (opened.selfClosing) {
+                //  -----  continuar después de la etiqueta  -----
+                index = opened.end + 1;
+
+                //  -----  seguir buscando  -----
+                continue;
+            }
+
+            /** @type {number | null} - `cierre de script o style` */
+            const skippedClose = findClosingTag(
+                template,
+                tagName,
+                opened.end + 1,
+            );
+
+            //  -----  script o style no se cierra  -----
+            if (skippedClose == null) {
+                //  -----  no hay etiqueta envolvente  -----
+                return null;
+            }
+
+            /** @type {number} - `fin de la etiqueta de cierre` */
+            const skippedEnd = template.indexOf(">", skippedClose);
+
+            //  -----  continuar después de script o style  -----
+            index = skippedEnd + 1;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        //  -----  una etiqueta que se cierra sola no envuelve nada  -----
+        if (opened.selfClosing) {
+            //  -----  no hay etiqueta envolvente  -----
+            return null;
+        }
+
+        /** @type {number | null} - `cierre de la etiqueta envolvente` */
+        const closeAt = findClosingTag(template, tagName, opened.end + 1);
+
+        //  -----  la etiqueta no se cierra  -----
+        if (closeAt == null) {
+            //  -----  no hay etiqueta envolvente  -----
+            return null;
+        }
+
+        //  -----  devolver la apertura y el cierre  -----
+        return {
+            openEnd: opened.end,
+            closeAt,
+        };
+    }
+
+    //  -----  no hay etiqueta envolvente  -----
+    return null;
+}
+
+/**
+ * ---------------------------------------------------
+ * -----  `fixAstroRootWrapperSpacing(content)`  -----
+ * ---------------------------------------------------
+ * Deja un salto después de la etiqueta que envuelve la plantilla y otro antes de su cierre.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con el salto dentro de la etiqueta envolvente.
+ */
+function fixAstroRootWrapperSpacing(content) {
+    /** @type {RegExpMatchArray | null} - `frontmatter del archivo astro` */
+    const frontmatterMatch = content.match(/^---\n[\s\S]*?\n---\n/);
+
+    /** @type {string} - `frontmatter, con su salto final` */
+    const head = frontmatterMatch ? frontmatterMatch[0] : "";
+
+    /** @type {string} - `plantilla que sigue al frontmatter` */
+    const template = content.slice(head.length);
+
+    /** @type {{ openEnd: number, closeAt: number } | null} - `etiqueta que envuelve la plantilla` */
+    const wrapper = findAstroRootWrapper(template);
+
+    //  -----  sin etiqueta envolvente no hay nada que separar  -----
+    if (!wrapper) {
+        //  -----  devolver el archivo igual  -----
+        return content;
+    }
+
+    /** @type {string[]} - `líneas de la plantilla` */
+    const lines = template.split("\n");
+
+    /** @type {number} - `línea donde termina la apertura` */
+    const openLine = lineIndexAt(template, wrapper.openEnd);
+
+    /** @type {number} - `línea donde empieza el cierre` */
+    let closeLine = lineIndexAt(template, wrapper.closeAt);
+
+    //  -----  una etiqueta en una sola línea no lleva salto interior  -----
+    if (openLine === closeLine) {
+        //  -----  devolver el archivo igual  -----
+        return content;
+    }
+
+    //  -----  quitar los saltos que ya había debajo de la apertura  -----
+    while (openLine + 1 < lines.length && lines[openLine + 1].trim() === "") {
+        //  -----  descartar el salto previo  -----
+        lines.splice(openLine + 1, 1);
+
+        //  -----  el cierre sube una línea  -----
+        closeLine -= 1;
+    }
+
+    //  -----  dejar un salto debajo de la apertura  -----
+    lines.splice(openLine + 1, 0, "");
+
+    //  -----  el cierre baja una línea  -----
+    closeLine += 1;
+
+    //  -----  quitar los saltos que ya había antes del cierre  -----
+    while (closeLine - 1 > openLine && lines[closeLine - 1].trim() === "") {
+        //  -----  descartar el salto previo  -----
+        lines.splice(closeLine - 1, 1);
+
+        //  -----  el cierre sube una línea  -----
+        closeLine -= 1;
+    }
+
+    //  -----  dejar un salto antes del cierre  -----
+    lines.splice(closeLine, 0, "");
+
+    //  -----  devolver el archivo con el salto de la etiqueta envolvente  -----
+    return head + lines.join("\n");
 }
 
 /**
@@ -2563,6 +3056,9 @@ function applyProjectStyle(content, filePath) {
 
         //  -----  dejar los saltos de script y style  -----
         formatted = fixAstroTemplateTagSpacing(formatted);
+
+        //  -----  dejar un salto dentro de la etiqueta que envuelve la plantilla  -----
+        formatted = fixAstroRootWrapperSpacing(formatted);
     }
 
     //  -----  devolver contenido con estilo del proyecto  -----
