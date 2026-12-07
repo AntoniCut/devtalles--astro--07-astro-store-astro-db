@@ -18,6 +18,10 @@ const searchParams = Astro.url.searchParams;
 /** - `número de página solicitada` */
 const pageParam = Number(searchParams.get("page") ?? 1);
 
+//log  -----  número de página solicitada  -----
+console.log("pageParam => ", pageParam);
+//log  -------------------------------------------
+
 /** - `resultado de la action de productos (SSR exige Astro.callAction)` */
 const { data, error } = await Astro.callAction(actions.getProductsByPage, {
     page: pageParam,
