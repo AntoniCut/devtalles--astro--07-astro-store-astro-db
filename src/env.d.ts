@@ -9,6 +9,9 @@
 /// <reference path="../.astro/actions.d.ts" />
 /// <reference types="astro/client" />
 
+//  -----  tipos publicados por el logger de desarrollo  -----
+/// <reference path="../node_modules/@antonydevtech/dev-logger/types/dev-logger-package.d.ts" />
+
 
 
 /**

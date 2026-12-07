@@ -14,6 +14,7 @@
     "format": "prettier --write \"**/*.{js,ts,tsx,astro,mjs}\" && node scripts/post-prettier-style.mjs"
   },
   "dependencies": {
+    "@antonydevtech/dev-logger": "^0.1.0",
     "@astrojs/db": "^0.21.3",
     "@astrojs/netlify": "^7.0.13",
     "@astrojs/react": "5.0.7",

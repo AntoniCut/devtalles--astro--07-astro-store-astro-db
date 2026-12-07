@@ -6,7 +6,6 @@
     *  ----------------------------------------------------------------  *
  */
 
-
 import Layout from "@/src/layouts/Layout.astro";
 import ProductSlideshow from "@/src/components/products/ProductSlideshow.astro";
 import { actions } from "astro:actions";
@@ -54,6 +53,9 @@ const inStock = product.stock > 0;
         id="product-page"
         class="grid w-full grid-cols-1 gap-4 md:grid-cols-3"
         data-stock={product.stock}
+        data-slug={product.slug}
+        data-title={product.title}
+        data-price={product.price}
     >
         <ProductSlideshow
             images={images.map((image) => image.image)}
@@ -155,6 +157,15 @@ const inStock = product.stock > 0;
 </style>
 
 <script>
+    //  -----  cargar el logger de desarrollo  -----
+    import { createLogger } from "@antonydevtech/dev-logger";
+
+    /** - `logger de la ficha de producto` */
+    const log = createLogger({
+        scope: "producto",
+        version: "0.1.0",
+    });
+
     /**
      * ------------------------------------
      * -----  `prepareProductPage()`  -----
@@ -188,6 +199,40 @@ const inStock = product.stock > 0;
 
         /** - `unidades disponibles en el inventario` */
         const stock = Number(productPage.dataset.stock ?? "1");
+
+        /** - `título de la ficha` */
+        const title = productPage.dataset.title ?? "";
+
+        /** - `slug de la ficha` */
+        const slug = productPage.dataset.slug ?? "";
+
+        /** - `precio de la ficha` */
+        const price = productPage.dataset.price ?? "";
+
+        //log  -----  anunciar la ficha en la consola  -----
+        log.banner(title);
+
+        //  -----  abrir la sección de la ficha  -----
+        log.section("Ficha");
+
+        
+        //  -----  imprimir el slug  -----
+        log.info("slug => ", slug);
+
+        //  -----  imprimir el precio  -----
+        log.info("precio => ", price);
+
+        //  -----  imprimir el stock  -----
+        log.debug("stock => ", stock);
+
+        //  -----  confirmar si hay unidades  -----
+        if (stock > 0)
+            //  -----  marcar la ficha como disponible  -----
+            log.success("en stock");
+        //  -----  avisar si no hay unidades  -----
+        else
+            //  -----  marcar la ficha como agotada  -----
+            log.warn("agotado");
 
         /** - `cantidad visible en el campo` */
         let quantity = 1;
