@@ -28,12 +28,10 @@ const { totalPages } = Astro.props;
 /** - `página pedida en la URL` */
 const pageParam = Number(Astro.url.searchParams.get("page") ?? 1);
 
-
-/** - `página actual` */
-const currentPage = Math.max( 
-    (pageParam > totalPages) ? totalPages : pageParam, 
-    1
-);
+/** - `página actual dentro del catálogo` */
+const currentPage = Number.isFinite(pageParam)
+    ? Math.min(Math.max(pageParam, 1), Math.max(totalPages, 1))
+    : 1;
 
 /** - `ruta de la página actual` */
 const pathname = Astro.url.pathname;
@@ -43,15 +41,14 @@ const pathname = Astro.url.pathname;
 <nav
     id="catalog-pagination"
     aria-label="Paginación"
-    data-page={pageParam}
+    data-page={currentPage}
     data-total-pages={totalPages}
 >
-
     <!-- Anterior -->
     <span>
         <a
             id="catalog-prev"
-            href={`${pathname}?page=${pageParam - 1}`}
+            href={`${pathname}?page=${currentPage - 1}`}
             hidden={currentPage <= 1}
         >
             Anterior
@@ -69,7 +66,11 @@ const pathname = Astro.url.pathname;
 
     <!-- Siguiente -->
     <span>
-        <a id="catalog-next" href={`${pathname}?page=${pageParam + 1}`} hidden={currentPage >= totalPages}>
+        <a
+            id="catalog-next"
+            href={`${pathname}?page=${currentPage + 1}`}
+            hidden={currentPage >= totalPages}
+        >
             Siguiente
         </a>
     </span>
@@ -179,6 +180,30 @@ const pathname = Astro.url.pathname;
 
         /** - `cantidad de páginas del catálogo` */
         const totalPages = Number(nav.dataset.totalPages ?? "1");
+
+        //  -----  si la página de la barra no es válida, usar la primera  -----
+        if (!Number.isFinite(page) || page < 1)
+            //  -----  mostrar la primera página  -----
+            page = 1;
+
+        //  -----  si la página de la barra se pasa del catálogo, usar la última  -----
+        if (page > totalPages)
+            //  -----  mostrar la última página  -----
+            page = Math.max(totalPages, 1);
+
+        /** - `página escrita en la URL` */
+        const urlPage = Number(
+            new URLSearchParams(window.location.search).get("page") ?? "1",
+        );
+
+        //  -----  si la URL no coincide con la página visible, corregirla  -----
+        if (urlPage !== page)
+            //  -----  dejar la URL en la página que ya se muestra  -----
+            history.replaceState(
+                null,
+                "",
+                `${window.location.pathname}?page=${page}`,
+            );
 
         /** - `identificador de la última petición` */
         let requestId = 0;
@@ -390,7 +415,21 @@ const pathname = Astro.url.pathname;
             const raw = new URLSearchParams(window.location.search).get("page");
 
             /** - `página numérica, o 1 si no viene` */
-            const nextPage = Number(raw ?? "1");
+            const parsedPage = Number(raw ?? "1");
+
+            /** - `página dentro del catálogo` */
+            const nextPage = !Number.isFinite(parsedPage)
+                ? 1
+                : Math.min(Math.max(parsedPage, 1), Math.max(totalPages, 1));
+
+            //  -----  si el historial trae una página inválida, corregir la URL  -----
+            if (parsedPage !== nextPage)
+                //  -----  dejar la URL en una página que existe  -----
+                history.replaceState(
+                    null,
+                    "",
+                    `${window.location.pathname}?page=${nextPage}`,
+                );
 
             //  -----  pedir esa página sin duplicar el historial  -----
             void loadPage(nextPage, false);

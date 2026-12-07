@@ -19,8 +19,14 @@ const searchParams = Astro.url.searchParams;
 const pageParam = Number(searchParams.get("page") ?? 1);
 
 //log  -----  número de página solicitada  -----
-console.log("pageParam => ", pageParam);
+//console.log("pageParam => ", pageParam);
 //log  -------------------------------------------
+
+//  -----  una página negativa o ilegible es la primera  -----
+if (!Number.isFinite(pageParam) || pageParam < 0) {
+    //  -----  volver a la primera página  -----
+    return Astro.redirect("/?page=1");
+}
 
 /** - `resultado de la action de productos (SSR exige Astro.callAction)` */
 const { data, error } = await Astro.callAction(actions.getProductsByPage, {
@@ -48,9 +54,7 @@ if (products.length === 0) {
 ---
 
 <Layout>
-    
     <h2 class="text-3xl">Listado de productos</h2>
     <ProductList client:visible products={products} />
     <ProductPagination totalPages={totalPages} />
-    
 </Layout>
