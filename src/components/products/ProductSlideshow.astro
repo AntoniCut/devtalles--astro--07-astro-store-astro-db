@@ -140,6 +140,15 @@ const fullImages = galleryImages.map((image) => {
 
 
 <script>
+
+    import { createLogger } from "@antonydevtech/dev-logger";
+
+    /** - `logger del carrusel nativo` */
+    const log = createLogger({
+        scope: "ProductSlideshow",
+        version: "0.1.0",
+    });
+
     /**
      * -----------------------------------
      * -----  `prepareSlideshows()`  -----
@@ -151,6 +160,14 @@ const fullImages = galleryImages.map((image) => {
         /** - `galerías presentes en la página` */
         const slideshows =
             document.querySelectorAll<HTMLElement>("[data-slideshow]");
+
+        //  -----  si esta vista no usa el carrusel nativo, salir  -----
+        if (slideshows.length === 0)
+            //  -----  salir  -----
+            return;
+
+        //  -----  marcar el componente como activo  -----
+        log.success("activo");
 
         //  -----  recorrer cada galería  -----
         slideshows.forEach((slideshow) => {

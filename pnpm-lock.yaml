@@ -47,6 +47,9 @@ importers:
       sweetalert2:
         specifier: ^11.26.26
         version: 11.26.26
+      swiper:
+        specifier: ^14.5.0
+        version: 14.5.0
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -3969,6 +3972,10 @@ packages:
 
   sweetalert2@11.26.26:
     resolution: {integrity: sha512-ihhDJ/0wA+jpuakxnD5CTBzhos96NVSnt7iHoIS6IaqHFwkQNQ2Q4BJwXeHARfsCvhVH4o1GMm80LZRWN9ST6g==}
+
+  swiper@14.5.0:
+    resolution: {integrity: sha512-d4fR/Dj27KfLksSpz9/Ji2PdZJZZPTLBP83vZGHfJEDuWBt8EPXMpy9aM7KEEE+oSWR7T2i7lfrgJMdaox8WSg==}
+    engines: {node: '>= 4.7.0'}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -8881,6 +8888,8 @@ snapshots:
       sax: 1.6.1
 
   sweetalert2@11.26.26: {}
+
+  swiper@14.5.0: {}
 
   tailwindcss@4.3.5: {}
 

@@ -12,6 +12,11 @@
 //  -----  tipos publicados por el logger de desarrollo  -----
 /// <reference path="../node_modules/@antonydevtech/dev-logger/types/dev-logger-package.d.ts" />
 
+//  -----  css de swiper en frontmatter de astro  -----
+declare module "swiper/css";
+declare module "swiper/css/navigation";
+declare module "swiper/css/pagination";
+
 
 
 /**

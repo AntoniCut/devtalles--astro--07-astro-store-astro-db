@@ -8,6 +8,7 @@
 
 import Layout from "@/src/layouts/Layout.astro";
 import ProductSlideshow from "@/src/components/products/ProductSlideshow.astro";
+import ProductSlideshowSwiper from "@/src/components/products/ProductSlideshowSwiper.astro";
 import { actions } from "astro:actions";
 
 
@@ -37,10 +38,16 @@ const cover = images[0]?.image ?? "no-image.png";
 /** - `ruta pública de la imagen principal` */
 const coverPath = cover.startsWith("http")
     ? cover
-    : `/images/products/${cover}`;
+    : `${import.meta.env.PUBLIC_APP_URL}/images/products/${cover}`;
 
 /** - `hay unidades disponibles` */
 const inStock = product.stock > 0;
+
+/** - `true usa Swiper (clase 14-13), false usa el carrusel propio` */
+const useSwiperSlideshow: boolean = true;
+
+/** - `nombres de archivo de las imágenes del producto` */
+const productImages = images.map((image) => image.image);
 
 ---
 
@@ -58,10 +65,14 @@ const inStock = product.stock > 0;
         data-title={product.title}
         data-price={product.price}
     >
-        <ProductSlideshow
-            images={images.map((image) => image.image)}
-            title={product.title}
-        />
+        {useSwiperSlideshow ? (
+            <ProductSlideshowSwiper
+                images={productImages}
+                title={product.title}
+            />
+        ) : (
+            <ProductSlideshow images={productImages} title={product.title} />
+        )}
 
         <section aria-label="Detalles del producto">
             <!-- Título del producto -->
