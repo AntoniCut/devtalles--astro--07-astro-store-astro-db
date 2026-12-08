@@ -1,24 +1,70 @@
 # Astro Store
 
-Tienda en Astro con render en el servidor. Hoy tiene la interfaz de acceso, la base de usuarios y Auth.js instalado. La sesión todavía no se abre.
+Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto y el arranque del carrito de compras. Sigue el curso de Astro de DevTalles: la sección 14 (productos, paginación y SEO) está completa y la sección 15 (carrito con cookies y nanostores) empieza ahora.
 
 ## Arranque
 
 1. Clonar el repositorio.
 2. Instalar con `pnpm install`.
-3. Copiar `.env.template` a `.env` y poner un `AUTH_SECRET` de al menos 32 caracteres. `AUTH_TRUST_HOST=true` ya viene en la plantilla.
-4. Levantar el servidor con `pnpm dev`. Queda en `http://localhost:4321/`.
+3. Copiar `.env.template` a `.env` y completar las variables.
+4. Levantar el servidor con `pnpm dev`. Queda en `http://localhost:4321/` y su salida va a `.astro/dev.log`.
+
+### Variables de entorno
+
+| Variable | Para qué | Dónde se lee |
+| --------- | -------- | ------------ |
+| `AUTH_SECRET` | Firma de la sesión de Auth.js; mínimo 32 caracteres | `auth-astro` |
+| `AUTH_TRUST_HOST` | Confía en el host de la request | `auth-astro` |
+| `GOOGLE_CLIENT_ID` | Cliente OAuth de Google | `auth.config.ts` |
+| `GOOGLE_CLIENT_SECRET` | Secreto OAuth de Google | `auth.config.ts` |
+| `PUBLIC_URL` | Prefijo de los enlaces internos, del favicon y de las imágenes del catálogo | `Navbar`, `Logo`, `CartCounter`, `ProductCard`, `ProductPagination`, layouts |
+| `PUBLIC_APP_URL` | URL absoluta de la imagen principal de la ficha | `src/pages/products/[...slug].astro` |
+
+`.env.template` es la plantilla de referencia; el código es la fuente de verdad de qué se lee.
+
+## Comandos
+
+| Comando | Qué hace |
+| ------- | -------- |
+| `pnpm dev` | Levanta Astro en segundo plano y espera a que `http://localhost:4321/` responda |
+| `pnpm stop` | Detiene el servidor en segundo plano |
+| `pnpm format` | Prettier y después `scripts/post-prettier-style.mjs` (indentación y líneas en blanco) |
+| `pnpm build` | Build de producción. Astro DB lo rechaza sin `--remote` o sin `ASTRO_DATABASE_FILE` |
+| `pnpm preview` | Sirve el build |
 
 ## Estado
 
 | Pieza | Qué hace ahora |
 | ----- | -------------- |
-| Páginas | `/`, `/login` y `/register`. El inicio muestra la cabecera y el título. Login y registro comparten el layout de la tarjeta. |
-| Base | Astro DB con `Role` y `User`. El seed carga un admin y un usuario, con la contraseña hasheada. |
-| Formularios | El login llama a `signIn("credentials")`. Si Auth.js rechaza el ingreso, muestra "Usuario / Contraseña no son correctos". |
-| Middleware | Deja `isLoggedIn` y `isAdmin` en falso. La cabecera muestra "Ingresar". `/dashboard` vuelve al inicio. |
-| Auth.js | El inicio lee la sesión con `getSession` y muestra el usuario. El middleware sigue con la sesión apagada. |
+| Base | Astro DB con `Role`, `User`, `Product` y `ProductImage` en `db/config.ts`. El seed inserta los roles, dos usuarios con contraseña hasheada y el catálogo con sus imágenes en un `db.batch`. |
+| Auth.js | `auth.config.ts` con Google y credenciales. Las credenciales buscan el usuario por correo y comparan el hash con bcrypt. El callback `signIn` da de alta al usuario de Google con rol `user` y rechaza el correo sin verificar. `jwt` y `session` publican id y rol. |
+| Middleware | Lee la sesión con `getSession` y publica `locals.isLoggedIn`, `locals.isAdmin` y `locals.user`. Saca de `/dashboard*` a quien no es admin, y de `/login` y `/register` a quien ya inició sesión. |
+| Acciones | `loginUser`, `logout`, `registerUser`, `getProductsByPage` y `getProductBySlug`, registradas en `src/actions/index.ts`. |
+| Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
+| Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
+| Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
+| Carrito | `CartCounter` (React) enlaza a `/cart` con un contador fijo en 3. El botón "Añadir al carrito" deshabilita el botón y registra id, talla y cantidad con `@antonydevtech/dev-logger`. Todavía no persiste nada. |
+| 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
+
+## Estructura
+
+| Ruta | Contenido |
+| ---- | --------- |
+| `db/` | Esquema (`config.ts`) y seed (`seed.ts`, `seed-data.ts`) |
+| `src/actions/` | Server actions de autenticación y de productos |
+| `src/components/` | `shared/` (Navbar, Logo), `products/` (listado, tarjeta, paginación, carruseles) y `cart/` (CartCounter) |
+| `src/interfaces/` | `ProductWithImages` y su barril |
+| `src/layouts/` | `Layout`, `AuthLayout` y `404Layout` |
+| `src/pages/` | `/`, `/login`, `/register`, `/404` y `/products/[...slug]` |
+| `references/` | Notas propias sobre Astro DB, actions, cookies, middleware y Auth.js |
+| `scripts/` | `dev.mjs`, `stop-dev.mjs` y `post-prettier-style.mjs` |
+
+## Pendiente
+
+- `/cart` no existe: el enlace del contador lleva a un 404.
+- El contador del carrito está fijo en 3 y "Añadir al carrito" no guarda nada.
+- Faltan `src/utils` con el adaptador de cookies, `js-cookie`, `nanostores` y la interfaz `CartItem`.
 
 ## Siguiente paso
 
-Conectar el proveedor de credenciales de Auth.js con los usuarios de Astro DB.
+Sección 15 del curso, desde la clase 15-05: `CartCookiesClient` en `src/utils/cart-cookies.ts` y `CartItem` en `src/interfaces/cart-item.ts`.
