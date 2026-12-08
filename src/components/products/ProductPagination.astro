@@ -49,7 +49,7 @@ const pathname = Astro.url.pathname;
     <span>
         <a
             id="catalog-prev"
-            href={`${pathname}?page=${currentPage - 1}`}
+            href={`${import.meta.env.PUBLIC_URL}${pathname}?page=${currentPage - 1}`}
             hidden={currentPage <= 1}
         >
             Anterior
@@ -69,7 +69,7 @@ const pathname = Astro.url.pathname;
     <span>
         <a
             id="catalog-next"
-            href={`${pathname}?page=${currentPage + 1}`}
+            href={`${import.meta.env.PUBLIC_URL}${pathname}?page=${currentPage + 1}`}
             hidden={currentPage >= totalPages}
         >
             Siguiente
@@ -337,10 +337,10 @@ const pathname = Astro.url.pathname;
             next.hidden = target >= totalPages;
 
             //  -----  apuntar Anterior a la página previa  -----
-            prev.href = `/?page=${target - 1}`;
+            prev.href = `${import.meta.env.PUBLIC_URL}/?page=${target - 1}`;
 
             //  -----  apuntar Siguiente a la página próxima  -----
-            next.href = `/?page=${target + 1}`;
+            next.href = `${import.meta.env.PUBLIC_URL}/?page=${target + 1}`;
 
             //  -----  entregar los productos al listado  -----
             document.dispatchEvent(

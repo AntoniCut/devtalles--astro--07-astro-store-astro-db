@@ -29,7 +29,7 @@ Astro.response.statusText = "Not found";
         <p class="mt-6 text-lg text-gray-700">No encontramos esa página.</p>
 
         <a
-            href="/"
+            href={`${import.meta.env.PUBLIC_URL}/`}
             class="mt-12 inline-flex rounded-full bg-green-400 px-8 py-3 font-semibold text-gray-800 transition-colors duration-300 hover:bg-green-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-800"
         >
             Volver al inicio

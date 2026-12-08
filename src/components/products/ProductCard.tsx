@@ -56,7 +56,7 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
     /** - `imagen que se está mostrando` */
     const [currentImage, setCurrentImage] = useState(cover);
 
-    /** 
+    /**
      * ----------------------------------
      * -----  `showAlternate = ()`  -----
      * ----------------------------------
@@ -69,7 +69,7 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
 
     };
 
-    /** 
+    /**
      * ------------------------------
      * -----  `showCover = ()`  -----
      * ------------------------------
@@ -86,7 +86,7 @@ export const ProductCard = ({ product }: ProductCardProps): ReactNode => {
     return (
         <article className="w-full">
             <a
-                href={`/products/${product.slug}`}
+                href={`${import.meta.env.PUBLIC_URL}/products/${product.slug}`}
                 className="flex flex-col items-center"
             >
                 <img

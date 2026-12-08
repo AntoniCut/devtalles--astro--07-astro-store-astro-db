@@ -27,17 +27,19 @@ const { isLoggedIn, isAdmin } = Astro.locals;
             <CartCounter />
 
             <li class="font-semibold text-gray-700">
-                <a href="/">Home</a>
+                <a href={`${import.meta.env.PUBLIC_URL}/`}>Home</a>
             </li>
             {isAdmin && (
                 <li class="font-semibold text-gray-700">
-                    <a href="/admin/dashboard">Admin</a>
+                    <a href={`${import.meta.env.PUBLIC_URL}/admin/dashboard`}>
+                        Admin
+                    </a>
                 </li>
             )}
 
             {!isLoggedIn ? (
                 <li class="font-semibold text-gray-700">
-                    <a href="/login">Ingresar</a>
+                    <a href={`${import.meta.env.PUBLIC_URL}/login`}>Ingresar</a>
                 </li>
             ) : (
                 <li id="logout" class="font-semibold text-gray-700">
