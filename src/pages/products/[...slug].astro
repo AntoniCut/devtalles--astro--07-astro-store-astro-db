@@ -65,6 +65,7 @@ const productImages = images.map((image) => image.image);
         data-title={product.title}
         data-price={product.price}
     >
+        <!--  -----  mostrar el carrusel Swiper si está activo, si no, mostrar el carrusel propio  -----  -->
         {useSwiperSlideshow ? (
             <ProductSlideshowSwiper
                 images={productImages}
@@ -74,17 +75,18 @@ const productImages = images.map((image) => image.image);
             <ProductSlideshow images={productImages} title={product.title} />
         )}
 
+        <!--  -----  Detalles del producto  -----  -->
         <section aria-label="Detalles del producto">
-            <!-- Título del producto -->
-            <h1 class="text-2xl font-bold">{product.title}</h1>
+            <!--  -----  Título del producto  ----- -->
+            <h2 class="text-2xl font-bold">{product.title}</h2>
 
-            <!-- Precio del producto -->
+            <!--  -----  Precio del producto  ----- -->
             <p class="font-bold">${product.price}</p>
 
-            <!-- Tallas del producto -->
+            <!--  -----  Tallas del producto  ----- -->
             <h2 class="mt-5 text-xl font-bold">Tallas</h2>
 
-            <!-- Lista de tallas -->
+            <!--  -----  Lista de tallas  ----- -->
             <ul class="mt-2 flex flex-wrap gap-3">
                 {sizes.map((size) => (
                     <li>
@@ -99,8 +101,8 @@ const productImages = images.map((image) => image.image);
                 ))}
             </ul>
 
-            <!-- Cantidad del producto -->
-            <h2 class="mt-5 text-xl font-bold">Cantidad</h2>
+            <!--  -----  Cantidad del producto  ----- -->
+            <h3 class="mt-5 text-xl font-bold">Cantidad</h3>
 
             <!-- Botones de cantidad -->
             <div class="mt-2 flex items-center">
@@ -189,6 +191,9 @@ const productImages = images.map((image) => image.image);
     //  -----  cargar el logger de desarrollo  -----
     import { createLogger } from "@antonydevtech/dev-logger";
 
+    //  -----  cargar sweetalert2 en el cliente  -----
+    import Swal from "sweetalert2";
+
     /** - `logger de la ficha de producto` */
     const log = createLogger({
         scope: "producto",
@@ -203,42 +208,60 @@ const productImages = images.map((image) => image.image);
      */
     const prepareProductPage = (): void => {
 
+        /*
+         *  ---------------------------------  *
+         *  -----  Referencias al HTML  -----  *
+         * ----------------------------------  *
+         */
+
         /** - `ficha del producto de la visita actual` */
-        const productPage = document.getElementById(
+        const $productPage = document.getElementById(
             "product-page",
         ) as HTMLElement | null;
 
         //  -----  si esta vista no tiene ficha, salir  -----
-        if (!productPage)
+        if (!$productPage)
             //  -----  salir  -----
             return;
 
         /** - `botones de talla` */
-        const sizeButtons =
-            productPage.querySelectorAll<HTMLButtonElement>("[data-size]");
+        const $sizeButtons =
+            $productPage.querySelectorAll<HTMLButtonElement>("[data-size]");
 
         /** - `campo de cantidad` */
-        const quantityInput =
-            productPage.querySelector<HTMLInputElement>("[data-quantity]");
+        const $quantityInput =
+            $productPage.querySelector<HTMLInputElement>("[data-quantity]");
 
         /** - `botones de cantidad` */
-        const quantityButtons = productPage.querySelectorAll<HTMLButtonElement>(
-            "[data-quantity-direction]",
-        );
+        const $quantityButtons =
+            $productPage.querySelectorAll<HTMLButtonElement>(
+                "[data-quantity-direction]",
+            );
+
+        /** - `input oculto con el id del producto` */
+        const $productIdInput =
+            $productPage.querySelector<HTMLInputElement>("#product-id");
+
+        /** - `botón de añadir al carrito` */
+        const $addToCartButton =
+            $productPage.querySelector<HTMLButtonElement>("[data-add-to-cart]");
 
         /** - `unidades disponibles en el inventario` */
-        const stock = Number(productPage.dataset.stock ?? "1");
+        const stock = Number($productPage.dataset.stock ?? "1");
 
         /** - `título de la ficha` */
-        const title = productPage.dataset.title ?? "";
+        const title = $productPage.dataset.title ?? "";
 
         /** - `slug de la ficha` */
-        const slug = productPage.dataset.slug ?? "";
+        const slug = $productPage.dataset.slug ?? "";
 
         /** - `precio de la ficha` */
-        const price = productPage.dataset.price ?? "";
+        const price = $productPage.dataset.price ?? "";
 
+        
         //log  -----  anunciar la ficha en la consola  -----
+
+        //  -----  imprimir el título  -----
         log.banner(title);
 
         //  -----  abrir la sección de la ficha  -----
@@ -253,6 +276,8 @@ const productImages = images.map((image) => image.image);
         //  -----  imprimir el stock  -----
         log.debug("stock => ", stock);
 
+        //log  ------------------------------------------
+
         //  -----  confirmar si hay unidades  -----
         if (stock > 0)
             //  -----  marcar la ficha como disponible  -----
@@ -265,11 +290,16 @@ const productImages = images.map((image) => image.image);
         /** - `cantidad visible en el campo` */
         let quantity = 1;
 
-        /** - `ajusta la cantidad al rango permitido` */
+        /** 
+         *  ----------------------------------- 
+         *  -----  `updateQuantity = ()`  ----- 
+         *  ----------------------------------- 
+         * - `ajusta la cantidad al rango permitido`
+         */
         const updateQuantity = (): void => {
 
             //  -----  salir si la vista no tiene campo de cantidad  -----
-            if (!quantityInput)
+            if (!$quantityInput)
                 //  -----  salir  -----
                 return;
 
@@ -277,42 +307,41 @@ const productImages = images.map((image) => image.image);
             quantity = Math.min(Math.max(quantity, 1), Math.max(stock, 1));
 
             //  -----  escribir la cantidad en el campo  -----
-            quantityInput.value = String(quantity);
+            $quantityInput.value = String(quantity);
 
         };
 
         //  -----  enganchar cada talla  -----
-        sizeButtons.forEach((button) => {
+        $sizeButtons.forEach(($button) => {
 
             //  -----  seleccionar la talla pulsada  -----
-            button.addEventListener("click", () => {
+            $button.addEventListener("click", () => {
 
-                //  -----  recorrer todas las tallas  -----
-                sizeButtons.forEach((sizeButton) => {
-
-                    //  -----  apagar la selección anterior  -----
-                    sizeButton.classList.remove("selected-size");
-
-                });
+                //  -----  recorrer todas las tallas y apagar la selección anterior -----
+                $sizeButtons.forEach(($sizeButton) =>
+                    $sizeButton.classList.remove("selected-size"),
+                );
 
                 //  -----  marcar la talla pulsada  -----
-                button.classList.add("selected-size");
+                $button.classList.add("selected-size");
 
             });
 
         });
 
+
         //  -----  si hay campo de cantidad con sus botones, engancharlos  -----
-        if (quantityInput && quantityButtons.length > 0) {
+        if ($quantityInput && $quantityButtons.length > 0) {
+            
             //  -----  escuchar cada botón de cantidad  -----
-            quantityButtons.forEach((button) => {
+            $quantityButtons.forEach(($button) => {
 
                 //  -----  sumar o restar unidades  -----
-                button.addEventListener("click", () => {
+                $button.addEventListener("click", () => {
 
                     /** - `dirección del botón pulsado` */
                     const direction = Number(
-                        button.dataset.quantityDirection ?? "1",
+                        $button.dataset.quantityDirection ?? "1",
                     );
 
                     //  -----  aplicar la dirección a la cantidad  -----
@@ -326,14 +355,50 @@ const productImages = images.map((image) => image.image);
             });
 
             //  -----  ajustar una cantidad escrita a mano  -----
-            quantityInput.addEventListener("change", () => {
+            $quantityInput.addEventListener("change", () => {
 
                 //  -----  leer la cantidad escrita  -----
-                quantity = Number(quantityInput.value);
+                quantity = Number($quantityInput.value);
 
                 //  -----  ajustar y mostrar la cantidad  -----
                 updateQuantity();
 
+            });
+        }
+
+        //  -----  si hay botón de carrito, engancharlo  -----
+        if ($addToCartButton) {
+            //  -----  registrar el producto al pulsar añadir  -----
+            $addToCartButton.addEventListener("click", () => {
+
+                /** - `talla marcada en la ficha` */
+                const size = $productPage
+                    .querySelector(".selected-size")
+                    ?.textContent?.trim();
+
+                //  -----  si no hay talla, avisar y salir  -----
+                if (!size) {
+                    //  -----  avisar que falta la talla  -----
+                    Swal.fire({
+                        icon: "error",
+                        title: "Seleccione una talla",
+                    });
+
+                    //  -----  salir  -----
+                    return;
+                }
+
+                //  -----  bloquear un segundo envío  -----
+                $addToCartButton.disabled = true;
+
+                //log  -----  mostrar id, talla y cantidad  -----
+                log.section("Añadir al carrito");
+                log.info("id => ", $productIdInput?.value);
+                log.info("talla => ", size);
+                log.info("cantidad => ", quantity);
+                log.debug("stock => ", stock);
+                //log  ------------------------------------------
+                
             });
         }
 
