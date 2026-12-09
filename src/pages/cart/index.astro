@@ -6,24 +6,38 @@
     *  ----------------------------------------------------------  *
  */
 
-import Layout from "@/src/layouts/Layout.astro";
+ 
 import { actions } from "astro:actions";
+import Layout from "@/src/layouts/Layout.astro";
+import { Formatter } from "@/src/utils/formatter";
+import { createLogger } from "@antonydevtech/dev-logger";
 
+
+/** - `logger de la pantalla del carrito` */
+const log = createLogger({
+    scope: "cart",
+});
 
 /** - `resultado del action que carga el carrito desde la cookie` */
-const { data, error } = await Astro.callAction(
+const { data: products, error } = await Astro.callAction(
     actions.loadProductsFromCart,
     undefined,
 );
 
-/** - `productos del carrito, o arreglo vacío si el action falló` */
-const cart = error ? [] : (data ?? []);
+//  -----  si el action falló, avisar en el servidor y volver al inicio  -----
+if (error || !products) {
+    //  -----  registrar la causa para verla con `pnpm logs`  -----
+    log.error("no se pudo cargar el carrito => ", error?.message);
 
-/** - `mensaje del action cuando algún producto no existe` */
-const actionError = error ? error.message : "";
+    //  -----  redirigir al inicio  -----
+    return Astro.redirect("/");
+}
 
-/** - `carrito con sangría para mostrarlo en pantalla` */
-const prettyCart = JSON.stringify(cart, null, 4);
+/** - `suma de los productos por su cantidad` */
+const total = products.reduce(
+    (acc, product) => acc + product.price * product.quantity,
+    0,
+);
 
 ---
 
@@ -31,6 +45,128 @@ const prettyCart = JSON.stringify(cart, null, 4);
     title="Carrito de compras"
     description="Productos guardados en el carrito de compras"
 >
+
+    <!--  -----  título de la pantalla del carrito  -----  -->
+    <h2 class="text-2xl font-bold">Carrito de compras</h2>
+
+    <!--  -----  productos y totales del carrito  -----  -->
+    <section class="grid h-[calc(100dvh-9rem)] grid-cols-1 gap-6 grid-rows-[minmax(0,auto)_minmax(4rem,1fr)] pb-4 sm:grid-cols-2 sm:gap-10 sm:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-7rem)]">
+
+        <!--  -----  columna de productos: única zona con scroll  -----  -->
+        <div class="order-2 min-h-0 overflow-y-auto pr-2 sm:order-1">
+
+            <!--  -----  título de la lista de productos  -----  -->
+            <h3 class="text-xl font-bold">Productos</h3>
+
+            <!--  -----  enlace para volver a la pantalla anterior  -----  -->
+            <a
+                href="javascript:history.back()"
+                class="mb-5 inline-block text-blue-500 hover:underline"
+            >
+                Regresar
+            </a>
+
+
+            <!--
+                -----------------------------------------------------
+                -----  un bloque por cada producto del carrito  -----
+                -----------------------------------------------------
+            -->
+            {products.map((product) => (
+
+                //  -----  container del producto  -----
+                <div class="mt-6 flex gap-5 first:mt-0">
+                    
+                    <!--  -----  imagen del producto  -----  -->
+                    <img
+                        src={product.image}
+                        alt={product.title}
+                        class="h-20 w-20"
+                    />
+
+                    <!--  -----  datos del producto  -----  -->
+                    <div>
+                        <!--  -----  enlace a la ficha del producto  -----  -->
+                        <a
+                            href={`${import.meta.env.PUBLIC_URL}/products/${product.slug}`}
+                            class="hover:underline"
+                        >
+                            {product.title}
+                        </a>
+
+                        <!--  -----  precio unitario del producto  -----  -->
+                        <p>${product.price}</p>
+
+                        <!--  -----  cantidad pedida del producto  -----  -->
+                        <p>Cantidad: {product.quantity}</p>
+
+                        <!--  -----  talla elegida del producto  -----  -->
+                        <p>
+                            Talla: <span class="font-bold">{product.size}</span>
+                        </p>
+
+                        <!--  -----  botón para quitar el producto (la clase 15-10 lo conecta)  -----  -->
+                        <button
+                            data-id={product.productId}
+                            data-size={product.size}
+                            class="btn-delete text-blue-500"
+                        >
+                            Remover
+                        </button>
+                    </div>
+                </div>
+            ))}
+        </div>
+
+        <!--  -----  columna de totales  -----  -->
+        <div class="order-1 mx-2 mt-8 self-start rounded-lg bg-black p-6 text-white shadow-lg md:mx-0 md:mt-0 md:h-82.5">
+            <!--  -----  título del resumen  -----  -->
+            <h2 class="mb-4 text-lg font-semibold">Resumen de compra</h2>
+
+            <!--  -----  costo del envío  -----  -->
+            <div class="mb-2 flex justify-between text-gray-400">
+                <span>Envío</span>
+                <span>Gratis</span>
+            </div>
+
+            <!--  -----  subtotal de los productos  -----  -->
+            <div class="mb-4 flex justify-between text-gray-400">
+                <span>SubTotal</span>
+                <span>{Formatter.currency(total)}</span>
+            </div>
+
+            <!--  -----  impuesto sobre el subtotal  -----  -->
+            <div class="mb-4 flex justify-between text-gray-400">
+                <span>Impuesto</span>
+                <span>{Formatter.currency(total * 0.15)}</span>
+            </div>
+
+            <!--  -----  total con impuesto incluido  -----  -->
+            <div class="flex justify-between text-xl font-bold">
+                <span>Total</span>
+                <span>{Formatter.currency(total * 1.15)}</span>
+            </div>
+
+            <!--  -----  botón de pago (todavía sin acción)  -----  -->
+            <button class="mt-10 w-full rounded-lg bg-blue-700 py-3 text-gray-300 transition-all hover:bg-gray-600">
+                PAGAR
+            </button>
+
+        </div>
+
+    </section>
+
+</Layout>
+
+
+
+{/*
+
+Dejar aqui el codigo del Layout para tenerlo como referencia
+si se cambia en la Clase 15-09 - Pantalla del carrito de Compras.
+
+Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
+`actionError` y `prettyCart`, que ya no existen.
 
     <!--  -----  título de la pantalla del carrito  -----  -->
     <h1 class="text-2xl font-bold">Carrito de compras</h1>
@@ -41,4 +177,4 @@ const prettyCart = JSON.stringify(cart, null, 4);
     <!--  -----  carrito cargado por el action y renderizado en el servidor  -----  -->
     <pre class="mt-5 overflow-x-auto rounded bg-gray-100 p-4 text-sm"><code>{prettyCart}</code></pre>
 
-</Layout>
+*/}
