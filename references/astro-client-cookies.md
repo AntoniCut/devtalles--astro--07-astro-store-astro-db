@@ -117,8 +117,9 @@ Con `ClientRouter` el `<script>` debe escuchar `astro:page-load`, no `DOMContent
   objetos completos del producto.
 - **Sin `expires` la cookie es de sesión:** desaparece al cerrar el navegador. Para un carrito persistente
   hay que pasar `expires` explícito.
-- **Sin `path` el navegador limita la cookie al directorio actual** (`/products/x` no ve la de `/cart`).
-  Conviene escribir con `{ path: "/" }` desde el principio.
+- **`js-cookie` ya escribe con `path: "/"` por defecto** (`init(defaultConverter, { path: "/" })`), así que la cookie
+  se ve en todo el sitio. Si algún día escribís con `document.cookie` a mano, sin `path` el navegador la limita
+  al directorio actual (`/products/x` no la ve desde `/cart`).
 - **Leer en el servidor exige el `value`:** `Astro.cookies.get("cart")` devuelve un objeto, no el string.
   Confundirlos termina en `[object Object]` o en un `JSON.parse` que recibe basura.
 - **El valor no está firmado ni cifrado:** el usuario lo edita desde devtools. Al confirmar la compra hay que

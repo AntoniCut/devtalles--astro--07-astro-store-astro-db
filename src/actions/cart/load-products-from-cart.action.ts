@@ -6,6 +6,7 @@
 
 import { createLogger } from "@antonydevtech/dev-logger";
 import { defineAction } from "astro:actions";
+import { db, eq, inArray, Product, ProductImage } from "astro:db";
 import type { CartItem } from "@/src/interfaces/cart-item";
 
 
@@ -15,10 +16,10 @@ const log = createLogger({
 });
 
 /**
- * ------------------------------------------------
- * -----  `loadProductsFromCart {}`  -----
- * ------------------------------------------------
- * - Devuelve el carrito guardado en la cookie `cart`.
+ * --------------------------------------------------------
+ * -----  `loadProductsFromCart = defineAction({ {}`  -----
+ * --------------------------------------------------------
+ * - Devuelve los productos del carrito con su título, precio e imagen.
  * - No recibe argumentos: la cookie viaja en el contexto del action.
  */
 export const loadProductsFromCart = defineAction({
@@ -57,13 +58,55 @@ export const loadProductsFromCart = defineAction({
 
         //  -----  sin productos no hace falta consultar la base de datos  -----
         if (cart.length === 0)
-            //  -----  devolver el carrito vacío  -----
-            return cart;
+            //  -----  devolver un carrito vacío  -----
+            return [];
 
-        //  TODO  -----  la clase 15-08 carga aquí el producto, el precio y las imágenes desde la base de datos  -----
+        /** - `identificadores de los productos pedidos` */
+        const productIds = cart.map((item) => item.productId);
 
-        //  -----  devolver el carrito leído de la cookie  -----
-        return cart;
+        /** - `productos de la base de datos con su primera imagen` */
+        const dbProducts = await db
+            .select()
+            .from(Product)
+            .innerJoin(ProductImage, eq(Product.id, ProductImage.productId))
+            .where(inArray(Product.id, productIds));
+
+        //  -----  armar el carrito que consume la pantalla  -----
+        const products = cart.map((item) => {
+
+            /** - `fila de la base de datos que corresponde al ítem` */
+            const dbProduct = dbProducts.find(
+                (product) => product.Product.id === item.productId,
+            );
+
+            //  -----  cortar el carrito si pide un producto inexistente  -----
+            if (!dbProduct)
+                //  -----  avisar que el producto no existe  -----
+                throw new Error(`Product with id ${item.productId} not found`);
+
+            /** - `título, precio y slug del producto` */
+            const { title, price, slug } = dbProduct.Product;
+
+            /** - `nombre de archivo de la primera imagen` */
+            const image = dbProduct.ProductImage.image;
+
+            //  -----  devolver el ítem con los datos que pinta la pantalla  -----
+            return {
+                productId: item.productId,
+                title,
+                size: item.size,
+                quantity: item.quantity,
+                image: image.startsWith("http")
+                    ? image
+                    : `${import.meta.env.PUBLIC_URL}/images/products/${image}`,
+                price,
+                slug,
+            };
+
+        });
+
+        //  -----  devolver los productos del carrito  -----
+        return products;
 
     },
 

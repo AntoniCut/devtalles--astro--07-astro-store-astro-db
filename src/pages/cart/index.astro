@@ -19,6 +19,9 @@ const { data, error } = await Astro.callAction(
 /** - `productos del carrito, o arreglo vacío si el action falló` */
 const cart = error ? [] : (data ?? []);
 
+/** - `mensaje del action cuando algún producto no existe` */
+const actionError = error ? error.message : "";
+
 /** - `carrito con sangría para mostrarlo en pantalla` */
 const prettyCart = JSON.stringify(cart, null, 4);
 
@@ -31,6 +34,9 @@ const prettyCart = JSON.stringify(cart, null, 4);
 
     <!--  -----  título de la pantalla del carrito  -----  -->
     <h1 class="text-2xl font-bold">Carrito de compras</h1>
+
+    <!--  -----  avisar cuando el action no pudo cargar el carrito  -----  -->
+    {actionError && <p class="mt-3 text-red-600">{actionError}</p>}
 
     <!--  -----  carrito cargado por el action y renderizado en el servidor  -----  -->
     <pre class="mt-5 overflow-x-auto rounded bg-gray-100 p-4 text-sm"><code>{prettyCart}</code></pre>

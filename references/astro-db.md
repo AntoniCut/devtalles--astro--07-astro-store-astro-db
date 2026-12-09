@@ -77,6 +77,39 @@ El handler mapea cada fila a `ProductWithImages` (campo `images` como string sep
 
 Documentación oficial: [Astro DB — Raw SQL queries](https://docs.astro.build/en/guides/astro-db/#raw-sql-queries).
 
+## Cargar el carrito con `innerJoin` e `inArray`
+
+El carrito guarda solo `productId`, `size` y `quantity`, así que el action `loadProductsFromCart`
+completa los datos con una sola consulta:
+
+```ts
+const productIds = cart.map((item) => item.productId);
+
+const dbProducts = await db
+    .select()
+    .from(Product)
+    .innerJoin(ProductImage, eq(Product.id, ProductImage.productId))
+    .where(inArray(Product.id, productIds));
+```
+
+- `inArray` genera `WHERE id IN (...)`: una consulta para todo el carrito, nunca una por producto.
+- `innerJoin` trae la **primera** imagen de cada producto; por eso un producto sin fila en `ProductImage`
+  desaparece del resultado. Con `leftJoin` sobreviviría sin imagen.
+- El resultado es una fila por producto (`{ Product, ProductImage }`), **no** una por ítem del carrito.
+
+Por eso el mapeo final itera `cart` y busca la fila con `find`, y no al revés:
+
+```ts
+const products = cart.map((item) => {
+    const dbProduct = dbProducts.find((p) => p.Product.id === item.productId);
+    if (!dbProduct) throw new Error(`Product with id ${item.productId} not found`);
+    //  título, precio, slug, talla, cantidad e imagen con PUBLIC_URL
+});
+```
+
+El mismo producto puede estar tres veces en el carrito (tallas distintas) y en la base de datos hay
+**una** fila; iterar `dbProducts` colapsaría esos ítems y perdería la talla.
+
 ## Notas
 
 - Las contraseñas **nunca** deben salir de la capa de persistencia hacia la sesión: `auth.config.ts` hace `const { password: _password, ...rest } = user` antes de devolver el usuario a Auth.js.

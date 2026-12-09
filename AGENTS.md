@@ -55,9 +55,10 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 
 ## Known gaps
 
-- `/cart` is a temporary page: the `loadProductsFromCart` action reads the cookie, but the page only dumps the JSON without product titles, prices or images.
+- `/cart` is still a debug page: the action now returns title, price, image and slug per item, but the page only dumps that JSON; the real cart screen and the remove button are next.
 - "Añadir al carrito" writes the cookie and navigates to `/cart`; the cart badge is still hardcoded to 3.
 - `nanostores` is not installed, so the badge does not follow the cookie yet; that wiring belongs to class 15-11.
+- Every `pnpm dev` start recreates and reseeds the local Astro DB through the Netlify adapter emulation, so product ids change on each restart and a cart cookie stored before it points to products that no longer exist. Re-add products after a restart when testing.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
 
 ## Documentation
