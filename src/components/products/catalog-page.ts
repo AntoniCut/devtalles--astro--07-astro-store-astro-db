@@ -4,7 +4,7 @@
     *  ---------------------------------------------------------------------------  *
  */
 
-import type { ProductWithImages } from "@/src/interfaces";
+import type { ProductWithImages } from "@/src/interfaces/product-with-images.interface";
 
 
 /** - `nombre del evento que publica una página del catálogo` */

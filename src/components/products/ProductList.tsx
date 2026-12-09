@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { ProductWithImages } from "@/src/interfaces";
+import type { ProductWithImages } from "@/src/interfaces/product-with-images.interface";
 import { ProductCard } from "@/src/components/products/ProductCard";
 import { catalogPageEventName } from "@/src/components/products/catalog-page";
 import type { CatalogPageDetail } from "@/src/components/products/catalog-page";
