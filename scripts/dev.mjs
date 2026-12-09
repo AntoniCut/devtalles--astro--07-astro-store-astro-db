@@ -25,6 +25,57 @@ const astroBin = resolve(projectRoot, "node_modules/.bin/astro");
 /** - `dirección local del servidor` */
 const localUrl = "http://localhost:4321/";
 
+/** - `true si hay que seguir el log en esta terminal` */
+const followLogs =
+    process.argv.includes("--logs") || process.argv.includes("-f");
+
+/**
+ * ---------------------------------------
+ * -----  `isAstroDevCommand(line)`  -----
+ * ---------------------------------------
+ * - `true si la línea de procesos arranca el servidor de este proyecto`
+ * @param {string} line - Línea `pid args` del listado de procesos.
+ * @return {boolean} - `true` si es un `astro dev` del proyecto.
+ */
+const isAstroDevCommand = (line) => {
+
+    /** - `línea sin la ruta del proyecto` */
+    const command = line.replaceAll(projectRoot, "");
+
+    //  -----  exigir el binario de astro seguido del comando dev  -----
+    return /\bastro(?:\.m?js)?\s+dev(?:\s|$)/.test(command);
+
+};
+
+
+
+/**
+ * -----------------------
+ * -----  `followLog()`  -----
+ * -----------------------
+ * - Sigue el log del servidor en la terminal y resuelve al cortarlo.
+ * @return {Promise<number>} - `Código de salida de tail`.
+ */
+const followLog = () =>
+    new Promise((resolveExit) => {
+
+        //  -----  avisar cómo se corta el seguimiento  -----
+        console.log(
+            `Siguiendo ${logFile}. Ctrl+C corta solo esto; \`pnpm stop\` detiene el servidor.`,
+        );
+
+        /** - `proceso de tail en primer plano` */
+        const tail = spawn("tail", ["-n", "30", "-f", logFile], {
+            stdio: "inherit",
+        });
+
+        //  -----  resolver cuando se corta el seguimiento  -----
+        tail.on("exit", (code) => resolveExit(code ?? 0));
+
+    });
+
+
+
 /**
  * -----------------------------
  * -----  `listDevPids()`  -----
@@ -43,13 +94,13 @@ const listDevPids = () => {
     return listing
         .split("\n")
         .map((line) => line.trim())
-        .filter(
-            (line) => line.includes(projectRoot) && /\sdev(\s|$)/.test(line),
-        )
+        .filter((line) => line.includes(projectRoot) && isAstroDevCommand(line))
         .map((line) => Number(line.split(/\s+/, 1)[0]))
         .filter((pid) => Number.isInteger(pid) && pid > 0);
 
 };
+
+
 
 /**
  * ---------------------------------------------------
@@ -104,8 +155,12 @@ if (runningPids.length > 0) {
     //  -----  mostrar la dirección local  -----
     console.log(`Local: ${localUrl}`);
 
+    //  -----  seguir el log si se pidió, sin arrancar un duplicado  -----
+    if (followLogs)
+        //  -----  quedar en primer plano hasta cortar el seguimiento  -----
+        process.exitCode = await followLog();
     //  -----  salir sin arrancar un duplicado  -----
-    process.exit(0);
+    else process.exit(0);
 }
 
 //  -----  si astro no está instalado, avisar y salir  -----
@@ -150,3 +205,8 @@ if (!ready) {
 
 //  -----  mostrar la dirección local ya operativa  -----
 console.log(`Astro dev is ready: ${localUrl}`);
+
+//  -----  seguir el log en la terminal si se pidió  -----
+if (followLogs)
+    //  -----  quedar en primer plano hasta cortar el seguimiento  -----
+    process.exitCode = await followLog();

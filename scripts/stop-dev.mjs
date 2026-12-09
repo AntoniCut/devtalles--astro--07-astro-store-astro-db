@@ -15,6 +15,26 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 
 /**
+ * ---------------------------------------
+ * -----  `isAstroDevCommand(line)`  -----
+ * ---------------------------------------
+ * - `true si la línea de procesos arranca el servidor de este proyecto`
+ * @param {string} line - Línea `pid args` del listado de procesos.
+ * @return {boolean} - `true` si es un `astro dev` del proyecto.
+ */
+const isAstroDevCommand = (line) => {
+
+    /** - `línea sin la ruta del proyecto` */
+    const command = line.replaceAll(projectRoot, "");
+
+    //  -----  exigir el binario de astro seguido del comando dev  -----
+    return /\bastro(?:\.m?js)?\s+dev(?:\s|$)/.test(command);
+
+};
+
+
+
+/**
  * -----------------------------
  * -----  `listDevPids()`  -----
  * -----------------------------
@@ -31,9 +51,7 @@ const listDevPids = () => {
     return listing
         .split("\n")
         .map((line) => line.trim())
-        .filter(
-            (line) => line.includes(projectRoot) && /\sdev(\s|$)/.test(line),
-        )
+        .filter((line) => line.includes(projectRoot) && isAstroDevCommand(line))
         .map((line) => Number(line.split(/\s+/, 1)[0]))
         .filter((pid) => Number.isInteger(pid) && pid > 0);
 

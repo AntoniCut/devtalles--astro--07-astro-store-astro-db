@@ -18,8 +18,9 @@ pnpm dev
 
 Manage the server with:
 
+- `pnpm logs` — follows the server log in the current terminal.
+- `pnpm dev --logs` — starts the server and follows its log in one step. `Ctrl+C` stops only the follow; the server keeps running and `pnpm stop` ends it.
 - `pnpm stop` — stops the background server.
-- `tail -f .astro/dev.log` — follows the server log.
 
 Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev status` commands; `pnpm dev` and `pnpm stop` wrap them.
 

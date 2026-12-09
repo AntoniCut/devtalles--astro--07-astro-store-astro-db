@@ -27,6 +27,8 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Comando | Qué hace |
 | ------- | -------- |
 | `pnpm dev` | Levanta Astro en segundo plano y espera a que `http://localhost:4321/` responda |
+| `pnpm logs` | Sigue el log del servidor en la terminal actual |
+| `pnpm dev --logs` | Levanta el servidor y sigue su log en un solo paso; `Ctrl+C` corta solo el seguimiento |
 | `pnpm stop` | Detiene el servidor en segundo plano |
 | `pnpm format` | Prettier y después `scripts/post-prettier-style.mjs` (indentación y líneas en blanco) |
 | `node --test tests/cart-cookies.test.ts` | Pruebas del adaptador del carrito con cookies |
