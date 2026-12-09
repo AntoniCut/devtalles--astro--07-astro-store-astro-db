@@ -57,6 +57,49 @@ La cookie es la **única fuente de verdad**: cada método la lee de nuevo en lug
 memoria, así que varias pestañas y recargas no se pisan entre sí. La talla forma parte de la identidad
 del ítem: el mismo producto en `M` y en `L` son dos entradas distintas.
 
+Quién usa el adaptador (clase 15-06):
+
+- `src/pages/products/[...slug].astro` **graba** en el `<script>` del cliente, justo después de validar la talla:
+  `CartCookiesClient.addItem({ productId, quantity, size })` y luego navega a `${import.meta.env.PUBLIC_URL}/cart`
+  (la ruta interna siempre lleva el prefijo `PUBLIC_URL` del proyecto).
+- `src/pages/cart/index.astro` **lee** en el frontmatter, del lado del servidor (siguiente sección).
+
+## Leer la cookie en el servidor
+
+Las cookies viajan en **cada** request, así que el servidor las ve sin JavaScript de por medio. En una página
+no se usa `js-cookie` (no existe `document`): se usa `Astro.cookies`.
+
+```astro
+---
+//  -----  Astro.cookies.get() devuelve un objeto AstroCookie, NO un string  -----
+const rawCart = Astro.cookies.get("cart")?.value ?? "";
+
+let cart: unknown[] = [];
+
+try {
+    //  -----  el valor crudo es responsabilidad nuestra: hay que deserializarlo  -----
+    cart = rawCart ? JSON.parse(rawCart) : [];
+} catch {
+    //  -----  una cookie corrupta no debe romper el render  -----
+    cart = [];
+}
+---
+
+<pre><code>{JSON.stringify(cart, null, 4)}</code></pre>
+```
+
+- `Astro.cookies.get(name)` → `AstroCookie | undefined`, con `{ value, json(), number(), boolean() }`.
+  `.value` es el string crudo; `.json()` deserializa, pero conviene envolverlo en `try/catch` igual.
+- `Astro.cookies.has(name)` sirve para preguntar sin traer el valor.
+- El render ocurre en el servidor: la pantalla del carrito se ve **con JavaScript desactivado** y sin
+  parpadeo, porque el HTML sale ya armado.
+- Verificación rápida sin navegador:
+  `curl -s -H 'Cookie: cart=[{"productId":"abc","quantity":2,"size":"L"}]' http://localhost:4321/cart`.
+
+La escritura sigue del lado del cliente porque el carrito se toca en cada click; el servidor solo lee.
+Si en cambio necesitás escribir desde el servidor, eso es `Astro.cookies.set` / `context.cookies` en un action:
+ver `references/astro-actions-cookies.md`.
+
 ## Cuándo se puede importar
 
 `js-cookie` usa `document`, así que **solo corre en el navegador**:
@@ -76,6 +119,8 @@ Con `ClientRouter` el `<script>` debe escuchar `astro:page-load`, no `DOMContent
   hay que pasar `expires` explícito.
 - **Sin `path` el navegador limita la cookie al directorio actual** (`/products/x` no ve la de `/cart`).
   Conviene escribir con `{ path: "/" }` desde el principio.
+- **Leer en el servidor exige el `value`:** `Astro.cookies.get("cart")` devuelve un objeto, no el string.
+  Confundirlos termina en `[object Object]` o en un `JSON.parse` que recibe basura.
 - **El valor no está firmado ni cifrado:** el usuario lo edita desde devtools. Al confirmar la compra hay que
   revalidar precio y stock en el servidor.
 - **`JSON.parse` sin protección:** una cookie corrupta lanza excepción y corta el script; conviene envolverlo
