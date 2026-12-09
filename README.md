@@ -1,6 +1,6 @@
 # Astro Store
 
-Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto y el arranque del carrito de compras. Sigue el curso de Astro de DevTalles: la sección 14 (productos, paginación y SEO) está completa y la sección 15 (carrito con cookies y nanostores) empieza ahora.
+Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto y el arranque del carrito de compras. Sigue el curso de Astro de DevTalles: la sección 14 (productos, paginación y SEO) está completa y la clase 15-05 de la sección 15 ya incorpora el adaptador del carrito con cookies.
 
 ## Arranque
 
@@ -29,6 +29,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `pnpm dev` | Levanta Astro en segundo plano y espera a que `http://localhost:4321/` responda |
 | `pnpm stop` | Detiene el servidor en segundo plano |
 | `pnpm format` | Prettier y después `scripts/post-prettier-style.mjs` (indentación y líneas en blanco) |
+| `node --test tests/cart-cookies.test.ts` | Pruebas del adaptador del carrito con cookies |
 | `pnpm build` | Build de producción. Astro DB lo rechaza sin `--remote` o sin `ASTRO_DATABASE_FILE` |
 | `pnpm preview` | Sirve el build |
 
@@ -43,7 +44,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
 | Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
 | Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
-| Carrito | `CartCounter` (React) enlaza a `/cart` con un contador fijo en 3. El botón "Añadir al carrito" deshabilita el botón y registra id, talla y cantidad con `@antonydevtech/dev-logger`. Todavía no persiste nada. |
+| Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. La interfaz todavía no usa ese adaptador: `CartCounter` enlaza a `/cart` con un contador fijo en 3 y el botón "Añadir al carrito" solo registra id, talla y cantidad. |
 | 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
 
 ## Estructura
@@ -53,18 +54,20 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `db/` | Esquema (`config.ts`) y seed (`seed.ts`, `seed-data.ts`) |
 | `src/actions/` | Server actions de autenticación y de productos |
 | `src/components/` | `shared/` (Navbar, Logo), `products/` (listado, tarjeta, paginación, carruseles) y `cart/` (CartCounter) |
-| `src/interfaces/` | `ProductWithImages` y su barril |
+| `src/interfaces/` | `ProductWithImages` y `CartItem`, importados desde sus archivos directos |
+| `src/utils/` | `CartCookiesClient`, importado desde su archivo directo |
 | `src/layouts/` | `Layout`, `AuthLayout` y `404Layout` |
 | `src/pages/` | `/`, `/login`, `/register`, `/404` y `/products/[...slug]` |
 | `references/` | Notas propias sobre Astro DB, actions, cookies, middleware y Auth.js |
 | `scripts/` | `dev.mjs`, `stop-dev.mjs` y `post-prettier-style.mjs` |
+| `tests/` | Pruebas del adaptador de cookies con el runner de Node.js |
 
 ## Pendiente
 
 - `/cart` no existe: el enlace del contador lleva a un 404.
 - El contador del carrito está fijo en 3 y "Añadir al carrito" no guarda nada.
-- Faltan `src/utils` con el adaptador de cookies, `js-cookie`, `nanostores` y la interfaz `CartItem`.
+- Falta incorporar Nanostores para sincronizar el estado del carrito.
 
 ## Siguiente paso
 
-Sección 15 del curso, desde la clase 15-05: `CartCookiesClient` en `src/utils/cart-cookies.ts` y `CartItem` en `src/interfaces/cart-item.ts`.
+Clase 15-06: conectar `CartCookiesClient` con la ficha de producto y navegar a `/cart` después de guardar.

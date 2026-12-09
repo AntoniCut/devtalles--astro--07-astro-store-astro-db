@@ -1,6 +1,6 @@
 ## Project
 
-Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; section 15 (cart with cookies and nanostores) is next, starting at class 15-05.
+Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 is next.
 
 Course material lives outside this repository in `/home/antonydev/antonydev-scrapping-cursos/devtalles/astro/`: `clases/15-*.md`, `transcripciones/15-*.srt` and `INDICE.md`. Read the class file and its transcript before implementing a class.
 
@@ -33,7 +33,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 - User-facing alerts use SweetAlert2, never `alert`.
 - Console logging in client scripts goes through `@antonydevtech/dev-logger`.
 - Imports use the `@/*` alias, which maps to the repository root (`@/src/...`).
-- Server actions are registered in `src/actions/index.ts`; `src/interfaces` and `src/utils` expose a barrel `index.ts`.
+- Server actions are registered in `src/actions/index.ts`; interfaces and utils use direct `@/src/...` imports without barrel files.
 - Code comments and UI copy are in Spanish.
 
 ## Project map
@@ -45,7 +45,8 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 | `src/middleware.ts` | Session, `locals` and route protection |
 | `src/actions/` | Auth and product server actions |
 | `src/components/` | `shared/`, `products/`, `cart/` |
-| `src/interfaces/` | `ProductWithImages` and its barrel |
+| `src/interfaces/` | `ProductWithImages` and `CartItem`, imported from their direct files |
+| `src/utils/` | `CartCookiesClient`, imported from its direct file |
 | `src/layouts/` | `Layout`, `AuthLayout`, `404Layout` |
 | `src/pages/` | `/`, `/login`, `/register`, `/404`, `/products/[...slug]` |
 | `references/` | Project notes on Astro DB, actions, cookies, middleware and Auth.js |
@@ -55,7 +56,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 
 - `/cart` does not exist; `CartCounter` links to it and hits the 404 page.
 - The cart badge is hardcoded to 3, and "Añadir al carrito" only logs id, size and quantity.
-- `src/utils`, `js-cookie`, `nanostores` and the `CartItem` interface do not exist yet.
+- `nanostores` is not installed and the cookie adapter is not connected to the product UI yet; that wiring belongs to class 15-06.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
 
 ## Documentation
