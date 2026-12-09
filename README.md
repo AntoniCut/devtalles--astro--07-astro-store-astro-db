@@ -44,7 +44,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
 | Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
 | Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
-| Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. La interfaz todavía no usa ese adaptador: `CartCounter` enlaza a `/cart` con un contador fijo en 3 y el botón "Añadir al carrito" solo registra id, talla y cantidad. |
+| Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. "Añadir al carrito" valida la talla, graba en la cookie y navega a `/cart`, que lee la cookie en el servidor con `Astro.cookies` y muestra el JSON. Falta precio, imagen y borrado, y el contador del navbar sigue fijo en 3. |
 | 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
 
 ## Estructura
@@ -57,17 +57,17 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `src/interfaces/` | `ProductWithImages` y `CartItem`, importados desde sus archivos directos |
 | `src/utils/` | `CartCookiesClient`, importado desde su archivo directo |
 | `src/layouts/` | `Layout`, `AuthLayout` y `404Layout` |
-| `src/pages/` | `/`, `/login`, `/register`, `/404` y `/products/[...slug]` |
+| `src/pages/` | `/`, `/login`, `/register`, `/404`, `/cart` y `/products/[...slug]` |
 | `references/` | Notas propias sobre Astro DB, actions, cookies, middleware y Auth.js |
 | `scripts/` | `dev.mjs`, `stop-dev.mjs` y `post-prettier-style.mjs` |
 | `tests/` | Pruebas del adaptador de cookies con el runner de Node.js |
 
 ## Pendiente
 
-- `/cart` no existe: el enlace del contador lleva a un 404.
-- El contador del carrito está fijo en 3 y "Añadir al carrito" no guarda nada.
+- `/cart` solo vuelca el JSON de la cookie: falta el precio, la imagen y el botón de eliminar.
+- El contador del carrito sigue fijo en 3 porque todavía no hay estado compartido en el cliente.
 - Falta incorporar Nanostores para sincronizar el estado del carrito.
 
 ## Siguiente paso
 
-Clase 15-06: conectar `CartCookiesClient` con la ficha de producto y navegar a `/cart` después de guardar.
+Clase 15-07: crear un Server Action que lea la cookie del carrito y devuelva los productos con precio e imagen para la pantalla `/cart`.

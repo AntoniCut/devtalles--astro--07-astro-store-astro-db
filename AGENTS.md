@@ -1,6 +1,6 @@
 ## Project
 
-Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 is next.
+Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 wired it to the product page and a first `/cart` page. Class 15-07 is next.
 
 Course material lives outside this repository in `/home/antonydev/antonydev-scrapping-cursos/devtalles/astro/`: `clases/15-*.md`, `transcripciones/15-*.srt` and `INDICE.md`. Read the class file and its transcript before implementing a class.
 
@@ -48,15 +48,15 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 | `src/interfaces/` | `ProductWithImages` and `CartItem`, imported from their direct files |
 | `src/utils/` | `CartCookiesClient`, imported from its direct file |
 | `src/layouts/` | `Layout`, `AuthLayout`, `404Layout` |
-| `src/pages/` | `/`, `/login`, `/register`, `/404`, `/products/[...slug]` |
+| `src/pages/` | `/`, `/login`, `/register`, `/404`, `/cart`, `/products/[...slug]` |
 | `references/` | Project notes on Astro DB, actions, cookies, middleware and Auth.js |
 | `scripts/` | `dev.mjs`, `stop-dev.mjs`, `post-prettier-style.mjs` |
 
 ## Known gaps
 
-- `/cart` does not exist; `CartCounter` links to it and hits the 404 page.
-- The cart badge is hardcoded to 3, and "Añadir al carrito" only logs id, size and quantity.
-- `nanostores` is not installed and the cookie adapter is not connected to the product UI yet; that wiring belongs to class 15-06.
+- `/cart` is a temporary page: it dumps the serialized cookie, without product titles, prices or images.
+- "Añadir al carrito" writes the cookie and navigates to `/cart`; the cart badge is still hardcoded to 3.
+- `nanostores` is not installed, so the badge does not follow the cookie yet; that wiring belongs to class 15-11.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
 
 ## Documentation
