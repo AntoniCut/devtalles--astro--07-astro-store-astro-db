@@ -66,7 +66,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 
 ## Pendiente
 
-- En `/cart` los botones "Remover" y "PAGAR" todavía no hacen nada; el borrado llega en la clase 15-10.
+- En `/cart` "Remover" ya borra el producto de la cookie y recarga la pantalla; el botón "PAGAR" todavía no hace nada.
 - El contador del carrito sigue fijo en 3 porque todavía no hay estado compartido en el cliente.
 - Falta incorporar Nanostores para sincronizar el estado del carrito.
 

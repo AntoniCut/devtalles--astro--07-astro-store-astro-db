@@ -6,7 +6,6 @@
     *  ----------------------------------------------------------  *
  */
 
- 
 import { actions } from "astro:actions";
 import Layout from "@/src/layouts/Layout.astro";
 import { Formatter } from "@/src/utils/formatter";
@@ -51,10 +50,8 @@ const total = products.reduce(
 
     <!--  -----  productos y totales del carrito  -----  -->
     <section class="grid h-[calc(100dvh-9rem)] grid-cols-1 gap-6 grid-rows-[minmax(0,auto)_minmax(4rem,1fr)] pb-4 sm:grid-cols-2 sm:gap-10 sm:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-7rem)]">
-
         <!--  -----  columna de productos: única zona con scroll  -----  -->
         <div class="order-2 min-h-0 overflow-y-auto pr-2 sm:order-1">
-
             <!--  -----  título de la lista de productos  -----  -->
             <h3 class="text-xl font-bold">Productos</h3>
 
@@ -66,17 +63,14 @@ const total = products.reduce(
                 Regresar
             </a>
 
-
             <!--
                 -----------------------------------------------------
                 -----  un bloque por cada producto del carrito  -----
                 -----------------------------------------------------
             -->
             {products.map((product) => (
-
                 //  -----  container del producto  -----
                 <div class="mt-6 flex gap-5 first:mt-0">
-                    
                     <!--  -----  imagen del producto  -----  -->
                     <img
                         src={product.image}
@@ -105,8 +99,9 @@ const total = products.reduce(
                             Talla: <span class="font-bold">{product.size}</span>
                         </p>
 
-                        <!--  -----  botón para quitar el producto (la clase 15-10 lo conecta)  -----  -->
+                        <!--  -----  botón para quitar el producto del carrito  -----  -->
                         <button
+                            type="button"
                             data-id={product.productId}
                             data-size={product.size}
                             class="btn-delete text-blue-500"
@@ -151,14 +146,10 @@ const total = products.reduce(
             <button class="mt-10 w-full rounded-lg bg-blue-700 py-3 text-gray-300 transition-all hover:bg-gray-600">
                 PAGAR
             </button>
-
         </div>
-
     </section>
 
 </Layout>
-
-
 
 {/*
 
@@ -178,3 +169,74 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
     <pre class="mt-5 overflow-x-auto rounded bg-gray-100 p-4 text-sm"><code>{prettyCart}</code></pre>
 
 */}
+
+
+
+<script>
+
+    //  -----  cargar el adaptador de cookies del carrito  -----
+    import { CartCookiesClient } from "@/src/utils/cart-cookies";
+
+    //  -----  cargar el logger de desarrollo  -----
+    import { createLogger } from "@antonydevtech/dev-logger";
+
+    /** - `logger de la pantalla del carrito` */
+    const log = createLogger({
+        scope: "cart",
+    });
+
+    /**
+     * -------------------------------------
+     * -----  `prepareCartPage()`  -----
+     * -------------------------------------
+     * - Engancha el botón de quitar cada producto del carrito.
+     */
+    const prepareCartPage = (): void => {
+
+        /** - `botones de quitar producto` */
+        const $deleteButtons =
+            document.querySelectorAll<HTMLButtonElement>(".btn-delete");
+
+        //  -----  enganchar cada botón de quitar  -----
+        $deleteButtons.forEach(($button) => {
+
+            //  -----  quitar el producto al pulsar  -----
+            $button.addEventListener("click", (event) => {
+
+                //  -----  evitar cualquier acción por defecto del botón  -----
+                event.preventDefault();
+
+                /** - `botón que se pulsó` */
+                const target = event.target as HTMLButtonElement;
+
+                /** - `identificador del producto a quitar` */
+                const productId = target.dataset.id ?? "";
+
+                /** - `talla del producto a quitar` */
+                const size = target.dataset.size ?? "";
+
+                //  -----  guardar la cookie sin la combinación producto y talla  -----
+                const updatedCart = CartCookiesClient.removeItem(
+                    productId,
+                    size,
+                );
+
+                //  -----  confirmar la eliminación en la consola  -----
+                log.info(
+                    `remover => ${productId} talla ${size}, quedan ${updatedCart.length}`,
+                );
+
+                //  TODO  -----  reemplazar por navigate("/cart") al integrar las ViewTransitions  -----
+                //  -----  recargar para leer el carrito y los totales desde el servidor  -----
+                window.location.reload();
+
+            });
+
+        });
+
+    };
+
+    //  -----  preparar el carrito en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareCartPage);
+
+</script>

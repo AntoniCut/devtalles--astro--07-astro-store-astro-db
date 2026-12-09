@@ -55,7 +55,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 
 ## Known gaps
 
-- `/cart` is the real cart screen (products, totals and `Formatter.currency`), but "Remover" and "PAGAR" are still inert: removing an item belongs to class 15-10.
+- `/cart` is the real cart screen (products, totals and `Formatter.currency`); "Remover" deletes the item from the cookie and reloads, while "PAGAR" is still inert.
 - An action error on `/cart` redirects to `/` and logs the cause through `dev-logger`, so a stale cart cookie after a DB reseed shows up only in `pnpm logs`.
 - "Añadir al carrito" writes the cookie and navigates to `/cart`; the cart badge is still hardcoded to 3.
 - `nanostores` is not installed, so the badge does not follow the cookie yet; that wiring belongs to class 15-11.
