@@ -44,7 +44,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 | `db/` | Schema (`config.ts`) and seed (`seed.ts`, `seed-data.ts`) |
 | `auth.config.ts` | Auth.js providers and callbacks |
 | `src/middleware.ts` | Session, `locals` and route protection |
-| `src/actions/` | Auth and product server actions |
+| `src/actions/` | Auth, product and cart server actions |
 | `src/components/` | `shared/`, `products/`, `cart/` |
 | `src/interfaces/` | `ProductWithImages` and `CartItem`, imported from their direct files |
 | `src/utils/` | `CartCookiesClient`, imported from its direct file |
@@ -55,7 +55,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 
 ## Known gaps
 
-- `/cart` is a temporary page: it dumps the serialized cookie, without product titles, prices or images.
+- `/cart` is a temporary page: the `loadProductsFromCart` action reads the cookie, but the page only dumps the JSON without product titles, prices or images.
 - "Añadir al carrito" writes the cookie and navigates to `/cart`; the cart badge is still hardcoded to 3.
 - `nanostores` is not installed, so the badge does not follow the cookie yet; that wiring belongs to class 15-11.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.

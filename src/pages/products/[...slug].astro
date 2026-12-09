@@ -410,10 +410,10 @@ const productImages = images.map((image) => image.image);
                 }
 
                 //  -----  grabar el producto, la talla y la cantidad en la cookie  -----
-                CartCookiesClient.addItem({ 
-                    productId, 
-                    quantity, 
-                    size 
+                CartCookiesClient.addItem({
+                    productId,
+                    quantity,
+                    size,
                 });
 
                 //log  -----  confirmar la grabación en la consola  -----
@@ -422,8 +422,7 @@ const productImages = images.map((image) => image.image);
                 //log  ---------------------------------------------------
 
                 //  TODO  -----  cambiar a navegación del ClientRouter cuando se integren las ViewTransitions  -----
-                
-                
+
                 window.location.href = `${import.meta.env.PUBLIC_URL}/cart`;
 
             });

@@ -80,7 +80,7 @@ export const getProductsByPage = defineAction({
         const { rows } = await db.run(productsQuery);
 
         //log  -----  filas obtenidas  -----
-        console.log("rows => ", rows);
+        //console.log("rows => ", rows);
         //log  ------------------------------
 
         //*  -----  mapear filas y placeholder de imagen  -----

@@ -7,22 +7,17 @@
  */
 
 import Layout from "@/src/layouts/Layout.astro";
+import { actions } from "astro:actions";
 
 
-/** - `valor de la cookie del carrito enviado por el navegador` */
-const rawCart = Astro.cookies.get("cart")?.value ?? "";
+/** - `resultado del action que carga el carrito desde la cookie` */
+const { data, error } = await Astro.callAction(
+    actions.loadProductsFromCart,
+    undefined,
+);
 
-/** - `productos guardados en el carrito` */
-let cart: unknown[] = [];
-
-//  -----  deserializar la cookie sin romper la página si está corrupta  -----
-try {
-    //  -----  leer el carrito enviado por el navegador  -----
-    cart = rawCart ? JSON.parse(rawCart) : [];
-} catch {
-    //  -----  tratar una cookie corrupta como carrito vacío  -----
-    cart = [];
-}
+/** - `productos del carrito, o arreglo vacío si el action falló` */
+const cart = error ? [] : (data ?? []);
 
 /** - `carrito con sangría para mostrarlo en pantalla` */
 const prettyCart = JSON.stringify(cart, null, 4);
@@ -37,7 +32,7 @@ const prettyCart = JSON.stringify(cart, null, 4);
     <!--  -----  título de la pantalla del carrito  -----  -->
     <h1 class="text-2xl font-bold">Carrito de compras</h1>
 
-    <!--  -----  carrito leído de la cookie y renderizado en el servidor  -----  -->
+    <!--  -----  carrito cargado por el action y renderizado en el servidor  -----  -->
     <pre class="mt-5 overflow-x-auto rounded bg-gray-100 p-4 text-sm"><code>{prettyCart}</code></pre>
 
 </Layout>
