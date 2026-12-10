@@ -46,7 +46,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
 | Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
 | Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
-| Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. "Añadir al carrito" valida la talla, graba en la cookie y navega a `/cart`. La pantalla llama al action `loadProductsFromCart`, que consulta `Product` + `ProductImage` y devuelve título, precio, imagen y slug por ítem, y los pinta en una grilla con el resumen de compra (`Formatter.currency`, impuesto del 15 %). "Remover" y "PAGAR" todavía no hacen nada, y el contador del navbar sigue fijo en 3. |
+| Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. "Añadir al carrito" valida la talla, graba en la cookie y actualiza el nanostore `itemsInCart` sin navegar (la navegación a `/cart` vuelve en 15-12). `/cart` llama al action `loadProductsFromCart`, pinta los productos y el resumen con `Formatter.currency`, y "Remover" borra de la cookie, actualiza el nanostore y recarga. `CartCounter` (React, `client:load`) lee `itemsInCart` y muestra el badge solo si hay ítems; `PAGAR` sigue inerte. |
 | 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
 
 ## Estructura
@@ -67,9 +67,9 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 ## Pendiente
 
 - En `/cart` "Remover" ya borra el producto de la cookie y recarga la pantalla; el botón "PAGAR" todavía no hace nada.
-- El contador del carrito sigue fijo en 3 porque todavía no hay estado compartido en el cliente.
-- Falta incorporar Nanostores para sincronizar el estado del carrito.
+- "Añadir al carrito" ya no navega: actualiza el nanostore `itemsInCart` y el contador del navbar (hidratado con `client:load`) en caliente. La navegación a `/cart` vuelve en la clase 15-12.
+
 
 ## Siguiente paso
 
-Clase 15-10: conectar el botón "Remover" para eliminar un producto del carrito.
+Clase 15-12: integrar las View Transitions para la navegación y la persistencia del carrito.

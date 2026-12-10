@@ -197,6 +197,9 @@ const productImages = images.map((image) => image.image);
     //  -----  cargar el adaptador de cookies del carrito  -----
     import { CartCookiesClient } from "@/src/utils/cart-cookies";
 
+    //  -----  cargar el nanostore compartido del carrito  -----
+    import { itemsInCart } from "@/src/store/cart.store";
+
     /** - `logger de la ficha de producto` */
     const log = createLogger({
         scope: "producto",
@@ -389,7 +392,7 @@ const productImages = images.map((image) => image.image);
                 }
 
                 //  -----  bloquear un segundo envío  -----
-                $addToCartButton.disabled = true;
+                //$addToCartButton.disabled = true;
 
                 /** - `identificador del producto abierto en la ficha` */
                 const productId = $productIdInput?.value ?? "";
@@ -409,21 +412,28 @@ const productImages = images.map((image) => image.image);
                     return;
                 }
 
-                //  -----  grabar el producto, la talla y la cantidad en la cookie  -----
-                CartCookiesClient.addItem({
+                /** - `grabar el producto, la talla y la cantidad en la cookie`  */
+                const cart = CartCookiesClient.addItem({
                     productId,
                     quantity,
                     size,
                 });
 
+                //  -----  socializar la cantidad de productos en el nanostore  -----
+                itemsInCart.set(cart.length);
+
                 //log  -----  confirmar la grabación en la consola  -----
                 log.section("Añadir al carrito");
                 log.success(`talla => ${size}, cantidad => ${quantity}`);
+                log.debug("itemsInCart => ", itemsInCart.get());
                 //log  ---------------------------------------------------
 
-                //  TODO  -----  cambiar a navegación del ClientRouter cuando se integren las ViewTransitions  -----
+                //  TODO  -----  la clase 15-12 restaura la navegación con las ViewTransitions  -----
+                //  -----  la navegación a /cart se desactiva temporalmente en la clase 15-11  -----
+                //  window.location.href = `${import.meta.env.PUBLIC_URL}/cart`;
 
-                window.location.href = `${import.meta.env.PUBLIC_URL}/cart`;
+                //  -----  reactivar el botón para seguir agregando  -----
+                $addToCartButton.disabled = false;
 
             });
         }

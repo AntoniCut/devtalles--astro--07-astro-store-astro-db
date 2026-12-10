@@ -5,6 +5,25 @@
  */
 
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { useStore } from "@nanostores/react";
+import { itemsInCart } from "@/src/store/cart.store";
+import { CartCookiesClient } from "@/src/utils/cart-cookies";
+
+
+
+/**
+ * ---------------------------------------------
+ * -----  interface  -  `CartCounterProps`  -----
+ * ---------------------------------------------
+ * - `propiedades del contador del carrito`
+ */
+interface CartCounterProps {
+
+    /** - `cantidad leída de la cookie al renderizar en el servidor` */
+    initialCount: number;
+}
+
 
 
 /**
@@ -13,7 +32,30 @@ import type { ReactNode } from "react";
  * -----------------------------
  * - Muestra el icono del carrito y la cantidad, como en la clase 14-15.
  */
-export const CartCounter = (): ReactNode => {
+export const CartCounter = ({ initialCount }: CartCounterProps): ReactNode => {
+
+    /** - `true cuando el componente ya corre en el navegador` */
+    const [hydrated, setHydrated] = useState(false);
+
+    /** - `cantidad de productos compartida por el nanostore` */
+    const $itemsInCart = useStore(itemsInCart);
+
+    //  -----  sincronizar el contador con la cookie al montar el componente  -----
+    useEffect(() => {
+
+        /** - `leer el carrito guardado en el navegador` */
+        const cart = CartCookiesClient.getCart();
+
+        //  -----  sincronizar el contador con la cookie  -----
+        itemsInCart.set(cart.length);
+
+        //  -----  marcar que ya se puede leer el nanostore  -----
+        setHydrated(true);
+
+    }, []);
+
+    /** - `cantidad mostrada: la del servidor hasta hidratar, luego la del átomo` */
+    const count = hydrated ? $itemsInCart : initialCount;
 
     //  -----  devolver el enlace al carrito  -----
     return (
@@ -22,9 +64,11 @@ export const CartCounter = (): ReactNode => {
             className="relative inline-block"
             aria-label="Carrito"
         >
-            <span className="absolute -top-2 -right-2 flex justify-center items-center bg-blue-600 text-white text-xs rounded-full w-5 h-5">
-                3
-            </span>
+            {count > 0 && (
+                <span className="absolute -top-2 -right-2 flex justify-center items-center bg-blue-600 text-white text-xs rounded-full w-5 h-5">
+                    {count}
+                </span>
+            )}
 
             <svg
                 xmlns="http://www.w3.org/2000/svg"

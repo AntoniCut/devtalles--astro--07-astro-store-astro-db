@@ -177,6 +177,9 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
     //  -----  cargar el adaptador de cookies del carrito  -----
     import { CartCookiesClient } from "@/src/utils/cart-cookies";
 
+    //  -----  cargar el nanostore compartido del carrito  -----
+    import { itemsInCart } from "@/src/store/cart.store";
+
     //  -----  cargar el logger de desarrollo  -----
     import { createLogger } from "@antonydevtech/dev-logger";
 
@@ -220,6 +223,9 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
                     productId,
                     size,
                 );
+
+                //  -----  socializar la cantidad restante en el nanostore  -----
+                itemsInCart.set(updatedCart.length);
 
                 //  -----  confirmar la eliminación en la consola  -----
                 log.info(

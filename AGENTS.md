@@ -46,6 +46,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 | `src/middleware.ts` | Session, `locals` and route protection |
 | `src/actions/` | Auth, product and cart server actions |
 | `src/components/` | `shared/`, `products/`, `cart/` |
+| `src/store/` | `itemsInCart` nanostore, imported from `@/src/store/cart.store` without a barrel |
 | `src/interfaces/` | `ProductWithImages` and `CartItem`, imported from their direct files |
 | `src/utils/` | `CartCookiesClient` and `Formatter`, imported from their direct files |
 | `src/layouts/` | `Layout`, `AuthLayout`, `404Layout` |
@@ -57,8 +58,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 
 - `/cart` is the real cart screen (products, totals and `Formatter.currency`); "Remover" deletes the item from the cookie and reloads, while "PAGAR" is still inert.
 - An action error on `/cart` redirects to `/` and logs the cause through `dev-logger`, so a stale cart cookie after a DB reseed shows up only in `pnpm logs`.
-- "Añadir al carrito" writes the cookie and navigates to `/cart`; the cart badge is still hardcoded to 3.
-- `nanostores` is not installed, so the badge does not follow the cookie yet; that wiring belongs to class 15-11.
+- "Añadir al carrito" writes the cookie and updates the `itemsInCart` nanostore without navigating (class 15-11 temporarily disabled the `/cart` redirect); `CartCounter` is hydrated with `client:load` and shows the badge only when there are items.
 - Every `pnpm dev` start recreates and reseeds the local Astro DB through the Netlify adapter emulation, so product ids change on each restart and a cart cookie stored before it points to products that no longer exist. Re-add products after a restart when testing.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
 

@@ -13,22 +13,38 @@ import Logo from "@/src/components/shared/Logo.astro";
 /** - `sesión y rol leídos de locals` */
 const { isLoggedIn, isAdmin } = Astro.locals;
 
+/** - `carrito leído de la cookie para el primer render` */
+const cartCookie = Astro.cookies.get("cart")?.json();
+
+/** - `cantidad inicial de productos del carrito` */
+const initialCartCount = Array.isArray(cartCookie) ? cartCookie.length : 0;
+
 ---
 
+<!--  -----  componente de la barra de navegación  -----  -->
 <nav
-    class="fixed top-0 z-10 flex h-32 w-full flex-col items-center gap-2 px-6 py-5 md:h-20 md:flex-row md:items-center md:px-20 md:py-10"
+    class="fixed top-0 z-10 flex h-32 w-full flex-col items-center gap-2 px-6 py-5 md:h-20 md:flex-row md:items-center md:justify-between md:px-20 md:py-10"
     style="background-color: #F9F9F9;"
 >
 
+    <!--  -----  logo de la App  -----  -->
     <Logo />
 
+    <!--  -----  contenedor de los enlaces de la barra de navegación  -----  -->
     <div class="flex items-center">
+        <!--  -----  lista de enlaces de la barra de navegación  -----  -->
         <ul class="flex items-center space-x-6">
-            <CartCounter />
+            <!--  -----  el carrito va en su propio li para compartir el mismo margen  -----  -->
+            <li class="flex items-center">
+                <CartCounter client:load initialCount={initialCartCount} />
+            </li>
 
+            <!--  -----  enlace a la página de inicio  -----  -->
             <li class="font-semibold text-gray-700">
                 <a href={`${import.meta.env.PUBLIC_URL}/`}>Home</a>
             </li>
+
+            <!--  -----  enlace a la página de administración  -----  -->
             {isAdmin && (
                 <li class="font-semibold text-gray-700">
                     <a href={`${import.meta.env.PUBLIC_URL}/admin/dashboard`}>
@@ -37,6 +53,7 @@ const { isLoggedIn, isAdmin } = Astro.locals;
                 </li>
             )}
 
+            <!--  -----  enlace a la página de login  -----  -->
             {!isLoggedIn ? (
                 <li class="font-semibold text-gray-700">
                     <a href={`${import.meta.env.PUBLIC_URL}/login`}>Ingresar</a>
