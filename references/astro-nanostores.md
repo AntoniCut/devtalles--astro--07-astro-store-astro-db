@@ -37,11 +37,11 @@ El atom se actualiza **fuera** del adaptador de cookies, para no acoplar el stor
 devuelve el carrito, y el script publica su longitud:
 
 ```ts
-//  -----  grabar en la cookie y socializar la cantidad  -----
+/** - `grabar en la cookie y socializar la cantidad` */
 const cart = CartCookiesClient.addItem({ productId, quantity, size });
 itemsInCart.set(cart.length);
 
-//  -----  lo mismo al quitar  -----
+/** - `lo mismo al quitar` */
 const updatedCart = CartCookiesClient.removeItem(productId, size);
 itemsInCart.set(updatedCart.length);
 ```
