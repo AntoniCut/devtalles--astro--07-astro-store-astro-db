@@ -143,10 +143,10 @@ const pathname = Astro.url.pathname;
     const prepareCatalogPagination = (): void => {
 
         /*
-            *  ---------------------------------
-            *  -----  Referencias al HTML  -----
-            *  ---------------------------------
-        */
+         *  ---------------------------------
+         *  -----  Referencias al HTML  -----
+         *  ---------------------------------
+         */
 
         /** - `barra de páginas del catálogo` */
         const nav = document.getElementById(
@@ -445,10 +445,10 @@ const pathname = Astro.url.pathname;
         };
 
         /*
-            *  -----------------------
-            *  -----  Listeners  -----
-            *  -----------------------
-        */
+         *  -----------------------
+         *  -----  Listeners  -----
+         *  -----------------------
+         */
 
         //  -----  escuchar los enlaces de la barra  -----
         nav.addEventListener("click", onClick, { signal: abort.signal });

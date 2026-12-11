@@ -217,10 +217,10 @@ const productImages = images.map((image) => image.image);
     const prepareProductPage = (): void => {
 
         /*
-            *  ---------------------------------
-            *  -----  Referencias al HTML  -----
-            *  ---------------------------------
-        */
+         *  ---------------------------------
+         *  -----  Referencias al HTML  -----
+         *  ---------------------------------
+         */
 
         /** - `ficha del producto de la visita actual` */
         const $productPage = document.getElementById(
@@ -282,7 +282,7 @@ const productImages = images.map((image) => image.image);
 
         //  -----  imprimir el stock  -----
         log.debug("stock => ", stock);
-        
+
         //log  ------------------------------------------
 
         //  -----  confirmar si hay unidades  -----
@@ -319,10 +319,10 @@ const productImages = images.map((image) => image.image);
         };
 
         /*
-            *  -----------------------
-            *  -----  Listeners  -----
-            *  -----------------------
-        */
+         *  -----------------------
+         *  -----  Listeners  -----
+         *  -----------------------
+         */
 
         //  -----  enganchar cada talla  -----
         $sizeButtons.forEach(($button) => {
@@ -344,7 +344,6 @@ const productImages = images.map((image) => image.image);
 
         //  -----  si hay campo de cantidad con sus botones, engancharlos  -----
         if ($quantityInput && $quantityButtons.length > 0) {
-            
             //  -----  escuchar cada botón de cantidad  -----
             $quantityButtons.forEach(($button) => {
 

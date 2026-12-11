@@ -15,7 +15,6 @@ import type { CartItem } from "@/src/interfaces/cart-item";
  * `@class`
  *  - `adaptador del carrito de compras para las cookies del navegador` */
 export class CartCookiesClient {
-    
     /**
      * -------------------------------------
      * -----  `getCart(): CartItem[]`  -----
@@ -23,13 +22,9 @@ export class CartCookiesClient {
      * - Lee y deserializa el carrito almacenado en las cookies.
      */
     static getCart(): CartItem[] {
-
         //  -----  devolver el carrito o un arreglo vacío si no existe la cookie  -----
         return JSON.parse(Cookies.get("cart") ?? "[]");
-
     }
-
-
 
     /**
      * -------------------------------------------------------
@@ -38,7 +33,6 @@ export class CartCookiesClient {
      * - Agrega un producto o acumula su cantidad si ya existe con la misma talla.
      */
     static addItem(cartItem: CartItem): CartItem[] {
-
         /** - `carrito actual leído desde las cookies` */
         const cart = CartCookiesClient.getCart();
 
@@ -65,10 +59,7 @@ export class CartCookiesClient {
 
         //  -----  devolver el carrito actualizado  -----
         return cart;
-
     }
-
-
 
     /**
      * -----------------------------------------------------------------------
@@ -77,7 +68,6 @@ export class CartCookiesClient {
      * - Elimina del carrito la combinación de producto y talla indicada.
      */
     static removeItem(productId: string, size: string): CartItem[] {
-
         /** - `carrito actual leído desde las cookies` */
         const cart = CartCookiesClient.getCart();
 
@@ -91,6 +81,5 @@ export class CartCookiesClient {
 
         //  -----  devolver el carrito después de la eliminación  -----
         return updatedCart;
-
     }
 }

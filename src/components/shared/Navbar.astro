@@ -88,10 +88,10 @@ const initialCartCount = Array.isArray(cartCookie) ? cartCookie.length : 0;
     const prepareNavbar = (): void => {
 
         /*
-            *  ---------------------------------
-            *  -----  Referencias al HTML  -----
-            *  ---------------------------------
-        */
+         *  ---------------------------------
+         *  -----  Referencias al HTML  -----
+         *  ---------------------------------
+         */
 
         /** - `enlace de salir, si la sesión está abierta` */
         const logoutElem = document.querySelector(
@@ -99,10 +99,10 @@ const initialCartCount = Array.isArray(cartCookie) ? cartCookie.length : 0;
         ) as HTMLAnchorElement | null;
 
         /*
-            *  -----------------------
-            *  -----  Listeners  -----
-            *  -----------------------
-        */
+         *  -----------------------
+         *  -----  Listeners  -----
+         *  -----------------------
+         */
 
         //  -----  si el enlace existe, cerrar la sesión al pulsarlo  -----
         if (logoutElem) {

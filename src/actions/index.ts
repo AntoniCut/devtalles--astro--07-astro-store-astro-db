@@ -19,7 +19,6 @@ import { getProductsByPage } from "@/src/actions/products/get-products-by-page.a
  * - Acciones de autenticación registradas en el servidor.
  */
 export const server = {
-    
     //  -----  Auth  -----
     loginUser,
     logout,
