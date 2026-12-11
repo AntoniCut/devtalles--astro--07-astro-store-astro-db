@@ -56,9 +56,9 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 
 ## Known gaps
 
-- `/cart` is the real cart screen (products, totals and `Formatter.currency`); "Remover" deletes the item from the cookie and reloads, while "PAGAR" is still inert.
+- `/cart` is the real cart screen (products, totals and `Formatter.currency`); "Remover" deletes the item from the cookie and re-navigates with `navigate()`, while "PAGAR" is still inert.
 - An action error on `/cart` redirects to `/` and logs the cause through `dev-logger`, so a stale cart cookie after a DB reseed shows up only in `pnpm logs`.
-- "Añadir al carrito" writes the cookie and updates the `itemsInCart` nanostore without navigating (class 15-11 temporarily disabled the `/cart` redirect); `CartCounter` is hydrated with `client:load` and shows the badge only when there are items.
+- "Añadir al carrito" writes the cookie, updates the `itemsInCart` nanostore and navigates to `/cart` with `navigate()`; `CartCounter` is hydrated with `client:load`, persisted with `transition:persist`, seeded from `initialCount` and shows the badge only when there are items.
 - Every `pnpm dev` start recreates and reseeds the local Astro DB through the Netlify adapter emulation, so product ids change on each restart and a cart cookie stored before it points to products that no longer exist. Re-add products after a restart when testing.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
 

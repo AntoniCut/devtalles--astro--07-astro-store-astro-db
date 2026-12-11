@@ -36,7 +36,11 @@ const initialCartCount = Array.isArray(cartCookie) ? cartCookie.length : 0;
         <ul class="flex items-center space-x-6">
             <!--  -----  el carrito va en su propio li para compartir el mismo margen  -----  -->
             <li class="flex items-center">
-                <CartCounter client:load initialCount={initialCartCount} />
+                <CartCounter
+                    client:load
+                    transition:persist
+                    initialCount={initialCartCount}
+                />
             </li>
 
             <!--  -----  enlace a la página de inicio  -----  -->

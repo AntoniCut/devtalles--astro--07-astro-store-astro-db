@@ -67,9 +67,9 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 ## Pendiente
 
 - En `/cart` "Remover" ya borra el producto de la cookie y recarga la pantalla; el botón "PAGAR" todavía no hace nada.
-- "Añadir al carrito" ya no navega: actualiza el nanostore `itemsInCart` y el contador del navbar (hidratado con `client:load`) en caliente. La navegación a `/cart` vuelve en la clase 15-12.
+- "Añadir al carrito" actualiza el nanostore `itemsInCart` y navega a `/cart` con `navigate()`, sin recarga completa; el contador del navbar vive en un island con `transition:persist`.
 
 
 ## Siguiente paso
 
-Clase 15-12: integrar las View Transitions para la navegación y la persistencia del carrito.
+Sección 15 completa. Lo siguiente es la sección de mantenimiento de productos (crear productos y subir imágenes).

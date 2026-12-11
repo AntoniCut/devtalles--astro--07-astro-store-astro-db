@@ -183,6 +183,9 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
     //  -----  cargar el logger de desarrollo  -----
     import { createLogger } from "@antonydevtech/dev-logger";
 
+    //  -----  cargar la navegación con View Transitions  -----
+    import { navigate } from "astro:transitions/client";
+
     /** - `logger de la pantalla del carrito` */
     const log = createLogger({
         scope: "cart",
@@ -204,7 +207,7 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
         $deleteButtons.forEach(($button) => {
 
             //  -----  quitar el producto al pulsar  -----
-            $button.addEventListener("click", (event) => {
+            $button.addEventListener("click", async (event) => {
 
                 //  -----  evitar cualquier acción por defecto del botón  -----
                 event.preventDefault();
@@ -232,9 +235,8 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
                     `remover => ${productId} talla ${size}, quedan ${updatedCart.length}`,
                 );
 
-                //  TODO  -----  reemplazar por navigate("/cart") al integrar las ViewTransitions  -----
-                //  -----  recargar para leer el carrito y los totales desde el servidor  -----
-                window.location.reload();
+                //  -----  recargar la pantalla sin recarga completa, con la transición del router  -----
+                await navigate("/cart");
 
             });
 

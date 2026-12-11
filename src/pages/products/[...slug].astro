@@ -200,10 +200,12 @@ const productImages = images.map((image) => image.image);
     //  -----  cargar el nanostore compartido del carrito  -----
     import { itemsInCart } from "@/src/store/cart.store";
 
+    //  -----  cargar la navegación con View Transitions  -----
+    import { navigate } from "astro:transitions/client";
+
     /** - `logger de la ficha de producto` */
     const log = createLogger({
-        scope: "producto",
-        version: "0.1.0",
+        scope: "Página de producto",
     });
 
     /**
@@ -336,6 +338,7 @@ const productImages = images.map((image) => image.image);
 
         //  -----  si hay campo de cantidad con sus botones, engancharlos  -----
         if ($quantityInput && $quantityButtons.length > 0) {
+            
             //  -----  escuchar cada botón de cantidad  -----
             $quantityButtons.forEach(($button) => {
 
@@ -423,16 +426,15 @@ const productImages = images.map((image) => image.image);
                 itemsInCart.set(cart.length);
 
                 //log  -----  confirmar la grabación en la consola  -----
-                log.section("Añadir al carrito");
+                log.section("Añadido al carrito correctamente");
                 log.success(`talla => ${size}, cantidad => ${quantity}`);
                 log.debug("itemsInCart => ", itemsInCart.get());
                 //log  ---------------------------------------------------
 
-                //  TODO  -----  la clase 15-12 restaura la navegación con las ViewTransitions  -----
-                //  -----  la navegación a /cart se desactiva temporalmente en la clase 15-11  -----
-                //  window.location.href = `${import.meta.env.PUBLIC_URL}/cart`;
+                //  -----  navegar al carrito con la transición del router  -----
+                navigate(`${import.meta.env.PUBLIC_URL}/cart`);
 
-                //  -----  reactivar el botón para seguir agregando  -----
+                //  -----  reactivar el botón si la navegación no llega a ocurrir  -----
                 $addToCartButton.disabled = false;
 
             });
