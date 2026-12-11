@@ -54,7 +54,7 @@ const fullImages = galleryImages.map((image) => {
 ---
 
 <section
-    class="relative col-span-1 mt-10 sm:col-span-2"
+    class="relative col-span-1 mt-10 max-[480px]:mt-4 sm:col-span-2"
     aria-label="Galería de imágenes del producto"
     data-product-swiper
 >
@@ -118,14 +118,29 @@ const fullImages = galleryImages.map((image) => {
         overflow: hidden;
     }
 
+    /*  -----  en pantallas chicas la galería ocupa menos alto para no dejar aire de más  -----  */
+    @media (max-width: 479px) {
+        .swiper {
+            height: 360px;
+        }
+    }
+
     .swiper-slide img {
         @apply cursor-pointer;
     }
 
     .swiper-button-prev,
     .swiper-button-next {
-        @apply absolute top-[300px] flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-2xl text-gray-800 shadow;
+        @apply absolute top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-2xl text-gray-800 shadow;
         margin-top: 0;
+    }
+
+    /*  -----  flechas más discretas en pantallas chicas  -----  */
+    @media (max-width: 479px) {
+        .swiper-button-prev,
+        .swiper-button-next {
+            @apply h-8 w-8 text-xl;
+        }
     }
 
     .swiper-button-prev {
