@@ -157,6 +157,12 @@ const fullImages = galleryImages.map((image) => {
      */
     const prepareSlideshows = (): void => {
 
+        /*
+            *  ---------------------------------
+            *  -----  Referencias al HTML  -----
+            *  ---------------------------------
+        */
+
         /** - `galerías presentes en la página` */
         const slideshows =
             document.querySelectorAll<HTMLElement>("[data-slideshow]");
@@ -238,6 +244,12 @@ const fullImages = galleryImages.map((image) => {
 
             };
 
+            /*
+                *  -----------------------
+                *  -----  Listeners  -----
+                *  -----------------------
+            */
+
             //  -----  enganchar las flechas  -----
             directionButtons.forEach((button) => {
 
@@ -284,7 +296,7 @@ const fullImages = galleryImages.map((image) => {
 
     };
 
-    //  -----  preparar las galerías en cada carga del router  -----
+    //*  -----  preparar las galerías en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareSlideshows);
 
 </script>

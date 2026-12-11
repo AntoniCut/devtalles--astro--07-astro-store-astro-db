@@ -183,6 +183,12 @@ const fullImages = galleryImages.map((image) => {
      */
     const onPageLoad = (): void => {
 
+        /*
+            *  ---------------------------------
+            *  -----  Referencias al HTML  -----
+            *  ---------------------------------
+        */
+
         /** - `galerías Swiper presentes en la página` */
         const hosts = document.querySelectorAll<HTMLElement>(
             "[data-product-swiper]",
@@ -196,12 +202,18 @@ const fullImages = galleryImages.map((image) => {
         //  -----  marcar el componente como activo  -----
         log.success("activo");
 
-        //  -----  preparar las galerías  -----
+        /*
+            *  -----------------------
+            *  -----  Listeners  -----
+            *  -----------------------
+        */
+
+        //  -----  preparar las galerías, que enganchan las flechas y los puntos  -----
         prepareSwipers();
 
     };
 
-    //  -----  preparar las galerías en cada carga del router  -----
+    //*  -----  preparar las galerías en cada carga del router  -----
     document.addEventListener("astro:page-load", onPageLoad);
 
 </script>

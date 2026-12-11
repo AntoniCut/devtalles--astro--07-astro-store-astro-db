@@ -199,10 +199,29 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
      */
     const prepareCartPage = (): void => {
 
+
+        //log  -----  Página del Carrito  -----
+        log.section("Página del Carrito");
+        log.success("activa");
+        //log  ---------------------------------
+
+        /*
+            *  ---------------------------------
+            *  -----  Referencias al HTML  -----
+            *  ---------------------------------
+        */
+
         /** - `botones de quitar producto` */
         const $deleteButtons =
             document.querySelectorAll<HTMLButtonElement>(".btn-delete");
 
+
+        /*
+            *  -----------------------
+            *  -----  Listeners  -----
+            *  -----------------------
+        */
+       
         //  -----  enganchar cada botón de quitar  -----
         $deleteButtons.forEach(($button) => {
 
@@ -244,7 +263,7 @@ Codigo anterior a la clase 15-09. Necesita en el frontmatter `cart`,
 
     };
 
-    //  -----  preparar el carrito en cada carga del router  -----
+    //*  -----  preparar el carrito en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareCartPage);
 
 </script>

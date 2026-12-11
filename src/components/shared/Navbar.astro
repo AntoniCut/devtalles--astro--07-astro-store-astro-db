@@ -87,10 +87,22 @@ const initialCartCount = Array.isArray(cartCookie) ? cartCookie.length : 0;
      */
     const prepareNavbar = (): void => {
 
+        /*
+            *  ---------------------------------
+            *  -----  Referencias al HTML  -----
+            *  ---------------------------------
+        */
+
         /** - `enlace de salir, si la sesión está abierta` */
         const logoutElem = document.querySelector(
             "#logout",
         ) as HTMLAnchorElement | null;
+
+        /*
+            *  -----------------------
+            *  -----  Listeners  -----
+            *  -----------------------
+        */
 
         //  -----  si el enlace existe, cerrar la sesión al pulsarlo  -----
         if (logoutElem) {
@@ -111,7 +123,7 @@ const initialCartCount = Array.isArray(cartCookie) ? cartCookie.length : 0;
 
     };
 
-    //  -----  preparar la barra en cada carga del router  -----
+    //*  -----  preparar el navbar en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareNavbar);
 
 </script>

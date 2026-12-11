@@ -217,10 +217,10 @@ const productImages = images.map((image) => image.image);
     const prepareProductPage = (): void => {
 
         /*
-         *  ---------------------------------  *
-         *  -----  Referencias al HTML  -----  *
-         * ----------------------------------  *
-         */
+            *  ---------------------------------
+            *  -----  Referencias al HTML  -----
+            *  ---------------------------------
+        */
 
         /** - `ficha del producto de la visita actual` */
         const $productPage = document.getElementById(
@@ -282,7 +282,7 @@ const productImages = images.map((image) => image.image);
 
         //  -----  imprimir el stock  -----
         log.debug("stock => ", stock);
-
+        
         //log  ------------------------------------------
 
         //  -----  confirmar si hay unidades  -----
@@ -317,6 +317,12 @@ const productImages = images.map((image) => image.image);
             $quantityInput.value = String(quantity);
 
         };
+
+        /*
+            *  -----------------------
+            *  -----  Listeners  -----
+            *  -----------------------
+        */
 
         //  -----  enganchar cada talla  -----
         $sizeButtons.forEach(($button) => {
@@ -442,7 +448,7 @@ const productImages = images.map((image) => image.image);
 
     };
 
-    //  -----  preparar la ficha en cada carga del router  -----
+    //*  -----  preparar la ficha en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareProductPage);
 
 </script>

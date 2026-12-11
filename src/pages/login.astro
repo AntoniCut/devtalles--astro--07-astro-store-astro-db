@@ -158,6 +158,12 @@ const rememberMe = !!email;
      */
     const prepareLoginForm = (): void => {
 
+        /*
+            *  ---------------------------------
+            *  -----  Referencias al HTML  -----
+            *  ---------------------------------
+        */
+
         /** - `formulario de ingreso` */
         const form = document.querySelector("form") as HTMLFormElement | null;
 
@@ -181,6 +187,12 @@ const rememberMe = !!email;
             //  -----  salir porque el formulario de login no está en el DOM  -----
             return;
         }
+
+        /*
+            *  -----------------------
+            *  -----  Listeners  -----
+            *  -----------------------
+        */
 
         //  -----  escuchar el envío del formulario  -----
         form.addEventListener("submit", async (event) => {
@@ -293,7 +305,7 @@ const rememberMe = !!email;
 
     };
 
-    //  -----  preparar el formulario en cada carga del router  -----
+    //*  -----  preparar el formulario en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareLoginForm);
 
 </script>
