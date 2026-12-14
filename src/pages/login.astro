@@ -24,14 +24,18 @@ const rememberMe = !!email;
 >
 
     <div class="flex w-full max-w-md justify-center self-center z-10">
+
         <form method="post" class="w-full rounded-2xl bg-white p-6 sm:p-12">
+
             <header class="mb-4">
                 <h3 class="font-semibold text-2xl text-gray-800">Login</h3>
                 <p class="text-gray-500">Please sign in to your account.</p>
             </header>
 
             <div class="space-y-5">
+
                 <div class="space-y-2">
+
                     <label
                         for="email"
                         class="text-sm font-medium text-gray-700 tracking-wide"
@@ -51,6 +55,7 @@ const rememberMe = !!email;
                 </div>
 
                 <div class="space-y-2">
+
                     <label
                         for="password"
                         class="mb-5 text-sm font-medium text-gray-700 tracking-wide"
@@ -69,7 +74,9 @@ const rememberMe = !!email;
                 </div>
 
                 <div class="flex items-center justify-between">
+
                     <div class="flex items-center">
+
                         <input
                             id="rememberMe"
                             name="remember_me"
@@ -87,6 +94,7 @@ const rememberMe = !!email;
                     </div>
 
                     <div class="text-sm ml-10">
+
                         <a
                             href={`${import.meta.env.PUBLIC_URL}/register`}
                             class="text-green-400 hover:text-green-500"
@@ -103,6 +111,7 @@ const rememberMe = !!email;
                 ></p>
 
                 <div class="flex flex-col gap-4">
+
                     <button
                         id="btnSubmit"
                         type="submit"
@@ -122,6 +131,7 @@ const rememberMe = !!email;
             </div>
 
             <div class="pt-5 text-center text-gray-400 text-xs">
+
                 <span>
                     Copyright © 2021-{new Date().getFullYear()}
                     <a

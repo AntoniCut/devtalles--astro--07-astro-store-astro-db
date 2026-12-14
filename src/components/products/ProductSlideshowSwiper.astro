@@ -60,9 +60,12 @@ const fullImages = galleryImages.map((image) => {
 >
 
     <div class="swiper">
+
         <div class="swiper-wrapper">
+
             {fullImages.map((image, index) => (
                 <div class="swiper-slide">
+
                     <img
                         src={image}
                         alt={`${title} - imagen ${index + 1}`}

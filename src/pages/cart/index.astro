@@ -52,6 +52,7 @@ const total = products.reduce(
     <section class="grid h-[calc(100dvh-9rem)] grid-cols-1 gap-6 grid-rows-[minmax(0,auto)_minmax(4rem,1fr)] pb-4 sm:grid-cols-2 sm:gap-10 sm:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-7rem)]">
         <!--  -----  columna de productos: única zona con scroll  -----  -->
         <div class="order-2 min-h-0 overflow-y-auto pr-2 sm:order-1">
+
             <!--  -----  título de la lista de productos  -----  -->
             <h3 class="text-xl font-bold">Productos</h3>
 
@@ -71,6 +72,7 @@ const total = products.reduce(
             {products.map((product) => (
                 //  -----  container del producto  -----
                 <div class="mt-6 flex gap-5 first:mt-0">
+
                     <!--  -----  imagen del producto  -----  -->
                     <img
                         src={product.image}
@@ -80,6 +82,7 @@ const total = products.reduce(
 
                     <!--  -----  datos del producto  -----  -->
                     <div>
+
                         <!--  -----  enlace a la ficha del producto  -----  -->
                         <a
                             href={`${import.meta.env.PUBLIC_URL}/products/${product.slug}`}
@@ -115,29 +118,34 @@ const total = products.reduce(
 
         <!--  -----  columna de totales  -----  -->
         <div class="order-1 mx-2 mt-8 self-start rounded-lg bg-black p-6 text-white shadow-lg md:mx-0 md:mt-0 md:h-82.5">
+
             <!--  -----  título del resumen  -----  -->
             <h2 class="mb-4 text-lg font-semibold">Resumen de compra</h2>
 
             <!--  -----  costo del envío  -----  -->
             <div class="mb-2 flex justify-between text-gray-400">
+
                 <span>Envío</span>
                 <span>Gratis</span>
             </div>
 
             <!--  -----  subtotal de los productos  -----  -->
             <div class="mb-4 flex justify-between text-gray-400">
+
                 <span>SubTotal</span>
                 <span>{Formatter.currency(total)}</span>
             </div>
 
             <!--  -----  impuesto sobre el subtotal  -----  -->
             <div class="mb-4 flex justify-between text-gray-400">
+
                 <span>Impuesto</span>
                 <span>{Formatter.currency(total * 0.15)}</span>
             </div>
 
             <!--  -----  total con impuesto incluido  -----  -->
             <div class="flex justify-between text-xl font-bold">
+
                 <span>Total</span>
                 <span>{Formatter.currency(total * 1.15)}</span>
             </div>

@@ -2917,6 +2917,184 @@ function findAstroRootWrapper(template) {
     return null;
 }
 
+
+
+/**
+ * ------------------------------------------------
+ * -----  `fixAstroDivOpeningBlank(content)`  -----
+ * ------------------------------------------------
+ * Deja un salto debajo de cada div y cada form que envuelve un bloque.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con el salto debajo de cada div y cada form.
+ */
+function fixAstroDivOpeningBlank(content) {
+
+    /** @type {RegExpMatchArray | null} - `frontmatter del archivo astro` */
+    const frontmatterMatch = content.match(/^---\n[\s\S]*?\n---\n/);
+
+    /** @type {string} - `frontmatter, con su salto final` */
+    const head = frontmatterMatch ? frontmatterMatch[0] : "";
+
+    /** @type {string} - `plantilla que sigue al frontmatter` */
+    const template = content.slice(head.length);
+
+    /** @type {Set<string>} - `etiquetas de bloque que llevan salto debajo` */
+    const blockTags = new Set(["div", "form"]);
+
+    /** @type {number[]} - `líneas donde termina la apertura de un div o un form` */
+    const openLines = [];
+
+    /** @type {number} - `índice de búsqueda` */
+    let index = 0;
+
+    //  -----  recorrer las etiquetas de la plantilla  -----
+    while (index < template.length) {
+
+        /** @type {number} - `próximo menor que` */
+        const next = template.indexOf("<", index);
+
+        //  -----  no quedan etiquetas  -----
+        if (next === -1) {
+            //  -----  terminar el recorrido  -----
+            break;
+        }
+
+        //  -----  saltar un comentario html  -----
+        if (template.startsWith("<!--", next)) {
+
+            /** @type {number} - `fin del comentario` */
+            const commentEnd = template.indexOf("-->", next + 4);
+
+            //  -----  el comentario no termina  -----
+            if (commentEnd === -1) {
+                //  -----  terminar el recorrido  -----
+                break;
+            }
+
+            //  -----  continuar después del comentario  -----
+            index = commentEnd + 3;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        /** @type {RegExpMatchArray | null} - `nombre de la etiqueta` */
+        const nameMatch = template.slice(next).match(/^<([A-Za-z][\w:.-]*)\b/);
+
+        //  -----  el menor que no abre una etiqueta  -----
+        if (!nameMatch) {
+            //  -----  avanzar un carácter  -----
+            index = next + 1;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        /** @type {string} - `nombre de la etiqueta` */
+        const tagName = nameMatch[1];
+
+        /** @type {{ end: number, selfClosing: boolean } | null} - `apertura leída` */
+        const opened = readOpeningTag(template, next);
+
+        //  -----  la apertura no se puede leer  -----
+        if (!opened) {
+            //  -----  avanzar un carácter  -----
+            index = next + 1;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        //  -----  script y style no son divs de la plantilla  -----
+        if (tagName === "script" || tagName === "style") {
+
+            //  -----  una etiqueta vacía se salta entera  -----
+            if (opened.selfClosing) {
+                //  -----  continuar después de la etiqueta  -----
+                index = opened.end + 1;
+
+                //  -----  seguir buscando  -----
+                continue;
+            }
+
+            /** @type {number | null} - `cierre de script o style` */
+            const skippedClose = findClosingTag(
+                template,
+                tagName,
+                opened.end + 1,
+            );
+
+            //  -----  script o style no se cierra  -----
+            if (skippedClose == null) {
+                //  -----  terminar el recorrido  -----
+                break;
+            }
+
+            /** @type {number} - `fin de la etiqueta de cierre` */
+            const skippedEnd = template.indexOf(">", skippedClose);
+
+            //  -----  continuar después de script o style  -----
+            index = skippedEnd + 1;
+
+            //  -----  seguir buscando  -----
+            continue;
+        }
+
+        //  -----  anotar el div o el form que envuelve varias líneas  -----
+        if (blockTags.has(tagName.toLowerCase()) && !opened.selfClosing) {
+
+            /** @type {number | null} - `cierre del div o del form` */
+            const closeAt = findClosingTag(template, tagName, opened.end + 1);
+
+            //  -----  la etiqueta se cierra en otra línea  -----
+            if (
+                closeAt != null &&
+                lineIndexAt(template, opened.end) !==
+                    lineIndexAt(template, closeAt)
+            ) {
+                //  -----  recordar la línea de la apertura  -----
+                openLines.push(lineIndexAt(template, opened.end));
+            }
+        }
+
+        //  -----  continuar después de la apertura  -----
+        index = opened.end + 1;
+    }
+
+    //  -----  sin divs ni forms de bloque no hay saltos que dejar  -----
+    if (openLines.length === 0) {
+        //  -----  devolver el archivo igual  -----
+        return content;
+    }
+
+    /** @type {string[]} - `líneas de la plantilla` */
+    const lines = template.split("\n");
+
+    /** @type {number[]} - `aperturas de la última a la primera` */
+    const fromBottom = [...new Set(openLines)].sort((left, right) => {
+
+        //  -----  ordenar de mayor a menor  -----
+        return right - left;
+
+    });
+
+    //  -----  dejar un salto debajo de cada apertura  -----
+    for (const /** @type {number} */ openLine of fromBottom) {
+
+        //  -----  quitar los saltos que ya había debajo de la apertura  -----
+        while (openLine + 1 < lines.length && lines[openLine + 1].trim() === "") {
+            //  -----  descartar el salto previo  -----
+            lines.splice(openLine + 1, 1);
+        }
+
+        //  -----  dejar un salto debajo de la apertura  -----
+        lines.splice(openLine + 1, 0, "");
+    }
+
+    //  -----  devolver el archivo con el salto de cada div  -----
+    return head + lines.join("\n");
+}
+
 /**
  * ---------------------------------------------------
  * -----  `fixAstroRootWrapperSpacing(content)`  -----
@@ -3059,6 +3237,9 @@ function applyProjectStyle(content, filePath) {
 
         //  -----  dejar un salto dentro de la etiqueta que envuelve la plantilla  -----
         formatted = fixAstroRootWrapperSpacing(formatted);
+
+        //  -----  dejar un salto debajo de cada div y cada form que envuelve un bloque  -----
+        formatted = fixAstroDivOpeningBlank(formatted);
     }
 
     //  -----  devolver contenido con estilo del proyecto  -----
