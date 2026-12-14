@@ -6,14 +6,106 @@
     *  -------------------------------------------------------------------  *
  */
 
-//  -----  cargar el layout principal  -----
+import { actions } from "astro:actions";
 import Layout from "@/src/layouts/Layout.astro";
+import ProductImage from "@/src/components/products/ProductImage.astro";
+import ProductPagination from "@/src/components/products/ProductPagination.astro";
+import { Formatter } from "@/src/utils/formatter";
+
+
+/** - `query string de la URL` */
+const searchParams = Astro.url.searchParams;
+
+/** - `número de página solicitada` */
+const pageParam = Number(searchParams.get("page") ?? 1);
+
+//  -----  una página negativa o ilegible es la primera  -----
+if (!Number.isFinite(pageParam) || pageParam < 0) {
+    //  -----  volver a la primera página del panel  -----
+    return Astro.redirect("/admin/dashboard?page=1");
+}
+
+/** - `resultado de la action de productos` */
+const { data, error } = await Astro.callAction(actions.getProductsByPage, {
+    page: pageParam,
+});
+
+//  -----  si la action falló, sacar al usuario del panel  -----
+if (error || !data) {
+    //  -----  volver al inicio  -----
+    return Astro.redirect("/");
+}
+
+/** - `productos y total de páginas` */
+const { products, totalPages } = data;
 
 ---
 
-<Layout title="Panel administrativo">
+<Layout title="Dashboard">
 
-    <!--  -----  título del panel de productos  -----  -->
-    <h2 class="text-2xl font-bold">Productos</h2>
+    <!--  -----  título del listado  -----  -->
+    <h2 class="text-3xl">Listado de productos</h2>
+
+    <!--  -----  tabla de productos del panel  -----  -->
+    <table class="mt-5 w-full p-4">
+        
+        <!--  -----  encabezado de la tabla  -----  -->
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="text-left">Imagen</th>
+                <th class="text-left">Título</th>
+                <th class="text-left">Precio</th>
+                <th class="text-left">Inventario</th>
+            </tr>
+        </thead>
+
+        <!--  -----  cuerpo de la tabla  -----  -->
+        <tbody>
+            
+            <!--  -----  filas de la tabla  -----  -->
+            {products.map((product) => (
+                                
+                <tr>
+                    
+                    <!--  -----  columna de la imagen  -----  -->
+                    <td>
+                        <!--  -----  esto dará un error si no hay imágenes  -----  -->
+                        <ProductImage
+                            src={product.images.split(",")[0]}
+                            alt={product.title}
+                            className="h-16 w-16"
+                        />
+                    </td>
+
+                    <!--  -----  columna del título  -----  -->
+                    <td>
+                        
+                        <!--  -----  enlace al producto  -----  -->
+                        <a
+                            class="cursor-pointer hover:underline"
+                            href={`${import.meta.env.PUBLIC_URL}/admin/products/${product.slug}`}
+                            data-astro-prefetch="load"
+                        >
+                            { /*data-astro-prefetch="load"*/}
+                            {product.title}
+                        </a>
+                    </td>
+
+                    <!--  -----  columna del precio  -----  -->
+                    <td>{Formatter.currency(product.price)}</td>
+
+                    <!--  -----  columna del inventario  -----  -->
+                    <td>{product.stock}</td>
+
+                </tr>
+
+            ))}
+
+        </tbody>
+
+    </table>
+
+    <!--  -----  paginación de la tabla  -----  -->
+    <ProductPagination totalPages={totalPages} />
 
 </Layout>

@@ -1,0 +1,37 @@
+---
+
+/*
+    *  ---------------------------------------------------------------------------------  *
+    *  -----  ProductImage.astro  --  /src/components/products/ProductImage.astro  -----  *
+    *  ---------------------------------------------------------------------------------  *
+ */
+
+
+
+/**
+ * -----------------------------------
+ * -----  interface  -  `Props`  -----
+ * -----------------------------------
+ * - `propiedades de la imagen del producto`
+ */
+interface Props {
+
+    /** - `nombre de archivo o url de la imagen` */
+    src: string;
+
+    /** - `texto alternativo de la imagen` */
+    alt: string;
+
+    /** - `clases extra para la imagen` */
+    className?: string;
+}
+
+/** - `origen, texto alternativo y clases recibidos` */
+const { src, alt, className } = Astro.props;
+
+/** - `ruta pública: una url absoluta se deja igual` */
+const currentImage = src.startsWith("http") ? src : `/images/products/${src}`;
+
+---
+
+<img src={currentImage} alt={alt} class:list={[className]} />
