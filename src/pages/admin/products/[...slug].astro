@@ -1,0 +1,412 @@
+---
+
+/*
+    *  ----------------------------------------------------------------------------  *
+    *  -----  [...slug].astro  --  /src/pages/admin/products/[...slug].astro  -----  *
+    *  ----------------------------------------------------------------------------  *
+ */
+
+import { actions } from "astro:actions";
+import Layout from "@/src/layouts/Layout.astro";
+import ProductImage from "@/src/components/products/ProductImage.astro";
+import ProductSlideshow from "@/src/components/products/ProductSlideshow.astro";
+import ProductSlideshowSwiper from "@/src/components/products/ProductSlideshowSwiper.astro";
+
+
+/** - `slug del producto pedido en la URL` */
+const { slug } = Astro.params;
+
+/** - `resultado de la action del producto` */
+const { data, error } = await Astro.callAction(
+    actions.getProductBySlug,
+    slug ?? "",
+);
+
+//  -----  si el producto no existe, ir a la página 404  -----
+if (error || !data) {
+    //  -----  redirigir al 404  -----
+    return Astro.redirect("/404");
+}
+
+/** - `producto e imágenes de la base` */
+const { product, images: productImageRows } = data;
+
+/** - `nombres de archivo de las imágenes` */
+const images = productImageRows.map((image) => image.image);
+
+/** - `tallas del producto sin espacios` */
+const sizes = product.sizes.split(",").map((size) => size.trim());
+
+/** - `true usa Swiper (clase 14-13), false usa el carrusel propio` */
+const useSwiperSlideshow: boolean = false;
+
+---
+
+<Layout title="Mantenimiento de producto">
+
+    <!--  -----  título del producto  -----  -->
+    <h2>{product.title}</h2>
+
+    <!--  -----  volver a la pantalla anterior  -----  -->
+    <a href="javascript:history.back()" class="text-blue-500">
+        ← Volver
+    </a>
+
+    <!--  -----  formulario de mantenimiento  -----  -->
+    <form class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        
+        <!--  -----  datos generales  -----  -->
+        <div class="mt-2">
+            
+            <h3 class="text-lg font-bold">Datos generales</h3>
+
+            <!--  -----  título  -----  -->
+            <div class="mb-4">
+                <label for="title" class="block">
+                    Título
+                </label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value={product.title}
+                    class="w-full rounded border border-gray-300 p-2"
+                />
+            </div>
+
+            <!--  -----  slug  -----  -->
+            <div class="mb-4">
+                <label for="slug" class="block">
+                    Slug
+                </label>
+                <input
+                    type="text"
+                    id="slug"
+                    name="slug"
+                    value={product.slug}
+                    class="w-full rounded border border-gray-300 p-2"
+                />
+            </div>
+
+            <!--  -----  descripción  -----  -->
+            <div class="mb-4">
+                <label for="description" class="block">
+                    Descripción
+                </label>
+                <textarea
+                    id="description"
+                    name="description"
+                    class="w-full rounded border border-gray-300 p-2"
+                    rows="8"
+                >{product.description}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                
+                <!--  -----  precio  -----  -->
+                <div class="mb-4">
+                    <label for="price" class="block">
+                        Precio
+                    </label>
+                    <input
+                        type="number"
+                        id="price"
+                        name="price"
+                        value={product.price}
+                        class="w-full rounded border border-gray-300 p-2"
+                    />
+                </div>
+
+                <!--  -----  inventario  -----  -->
+                <div class="mb-4">
+                    <label for="stock" class="block">
+                        Inventario
+                    </label>
+                    <input
+                        type="number"
+                        id="stock"
+                        name="stock"
+                        value={product.stock}
+                        class="w-full rounded border border-gray-300 p-2"
+                    />
+                </div>
+            </div>
+
+            <!--  -----  etiquetas  -----  -->
+            <div class="mb-4">
+                
+                <label for="tags" class="block">
+                    Etiquetas
+                    <small class="text-gray-500">(Separado por comas)</small>
+                </label>
+                <input
+                    type="text"
+                    id="tags"
+                    name="tags"
+                    value={product.tags}
+                    class="w-full rounded border border-gray-300 p-2"
+                />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <!--  -----  sexo  -----  -->
+                <div class="mb-4">
+                    <label for="gender" class="block">
+                        Sexo
+                    </label>
+                    <select
+                        id="gender"
+                        name="gender"
+                        class="w-full rounded border border-gray-300 p-2"
+                    >
+                        <option value="">[ Seleccione ]</option>
+                        {["men", "women", "unisex", "kid"].map((gender) => (
+                            <option
+                                value={gender}
+                                class="capitalize"
+                                selected={gender === product.gender}
+                            >
+                                {gender.toUpperCase()}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <!--  -----  tipo  -----  -->
+                <div class="mb-4">
+                    <label for="type" class="block">
+                        Tipo
+                    </label>
+                    <select
+                        id="type"
+                        name="type"
+                        class="w-full rounded border border-gray-300 p-2"
+                    >
+                        <option value="">[ Seleccione ]</option>
+                        {["shirts", "shirt", "pants", "hats", "hoodies"].map(
+                            (type) => (
+                                <option
+                                    value={type}
+                                    class="capitalize"
+                                    selected={type === product.type}
+                                >
+                                    {type.toUpperCase()}
+                                </option>
+                            ),
+                        )}
+                    </select>
+                </div>
+            </div>
+
+            <!--  -----  tallas  -----  -->
+            <div class="mb-4">
+                <label class="block">Tallas</label>
+                <div class="flex">
+                    {["XS", "S", "M", "L", "XL", "XXL"].map((size) => (
+                        <button
+                            type="button"
+                            class:list={[
+                                "btn-size",
+                                { active: sizes.includes(size) },
+                            ]}
+                            onclick="this.classList.toggle('active')"
+                        >
+                            {size}
+                        </button>
+                    ))}
+                </div>
+            </div>
+        </div>
+
+        <!--  -----  imágenes  -----  -->
+        <div>
+            <div class="mt-4">
+                <!--  -----  guardar  -----  -->
+                <div class="flex justify-end">
+                    <button
+                        type="submit"
+                        class="mb-5 rounded bg-blue-500 p-2 text-white"
+                    >
+                        Guardar producto
+                    </button>
+                </div>
+
+                <!--  -----  carga de archivos  -----  -->
+                <div class="flex w-full items-center justify-center">
+                    <label
+                        for="file-upload"
+                        id="drop-zone"
+                        class="flex h-52 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 hover:bg-gray-100"
+                    >
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg
+                                class="mb-4 h-8 w-8 text-gray-500"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M7 16V4a2 2 0 012-2h6a2 2 0 012 2v12m-6 4l-4-4m0 0l4-4m-4 4h12"
+                                ></path>
+                            </svg>
+                            <p
+                                class="mb-2 text-sm text-gray-500"
+                                id="lbl-selected-files"
+                            >
+                                <span class="font-semibold">Click aquí </span> o
+                                arrastra los archivos
+                            </p>
+                            <p class="text-xs text-gray-500">
+                                SVG, PNG, JPG or GIF (max. 800x400px)
+                            </p>
+                        </div>
+
+                        <input
+                            id="file-upload"
+                            name="imageFiles"
+                            type="file"
+                            accept="image/*"
+                            multiple
+                        />
+                    </label>
+                </div>
+
+                <!--  -----  mostrar el carrusel Swiper si está activo, si no, mostrar el carrusel propio  -----  -->
+                {useSwiperSlideshow ? (
+                    <ProductSlideshowSwiper
+                        images={images}
+                        title={product.title}
+                    />
+                ) : (
+                    <ProductSlideshow images={images} title={product.title} />
+                )}
+
+                <table class="w-full border">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Eliminar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {images.map((image) => (
+                            <tr class="border">
+                                <td class="flex justify-center">
+                                    <ProductImage
+                                        src={image}
+                                        alt={product.title}
+                                        className="h-16 w-16 rounded"
+                                    />
+                                </td>
+                                <td class="text-center">
+                                    <button
+                                        type="button"
+                                        class="btn-delete-image"
+                                    >
+                                        X
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+</Layout>
+
+
+
+<style>
+
+    @reference "../../../styles/global.css";
+
+    .btn-size,
+    .btn-delete-image {
+        @apply mr-4 h-10 w-10 cursor-pointer rounded border border-gray-300 transition-all hover:bg-blue-300 hover:text-white;
+    }
+
+    .active {
+        @apply bg-blue-500 text-white;
+    }
+
+</style>
+
+
+
+<script>
+
+    //  -----  cargar el logger de desarrollo  -----
+    import { createLogger } from "@antonydevtech/dev-logger";
+
+    /** - `logger del mantenimiento de producto` */
+    const log = createLogger({
+        scope: "Mantenimiento de producto",
+    });
+
+    /**
+     * ------------------------------------
+     * -----  `prepareProductForm()`  -----
+     * ------------------------------------
+     * - Engancha el envío del formulario y arma las tallas seleccionadas.
+     */
+    const prepareProductForm = (): void => {
+
+        /*
+         *  ---------------------------------
+         *  -----  Referencias al HTML  -----
+         *  ---------------------------------
+         */
+
+        /** - `formulario de mantenimiento de la visita actual` */
+        const $form = document.querySelector("form");
+
+        //  -----  si esta vista no tiene formulario, salir  -----
+        if (!$form)
+            //  -----  salir  -----
+            return;
+
+        //  -----  escuchar el envío del formulario  -----
+        $form.addEventListener("submit", (event) => {
+
+            //  -----  frenar el recargo del navegador  -----
+            event.preventDefault();
+
+            /** - `botones de talla` */
+            const $sizeButtons =
+                $form.querySelectorAll<HTMLButtonElement>(".btn-size");
+
+            /** - `tallas con la clase active, unidas por coma` */
+            const selectedSizes = Array.from($sizeButtons)
+                .filter((button) => button.classList.contains("active"))
+                .map((button) => button.textContent?.trim() ?? "")
+                .filter((size) => size.length > 0)
+                .join(",");
+
+            /** - `datos del formulario` */
+            const formData = new FormData($form);
+
+            //  -----  guardar las tallas seleccionadas  -----
+            formData.set("sizes", selectedSizes);
+
+            /** - `valores del formulario listos para el action` */
+            const formValues = Object.fromEntries(formData.entries());
+
+            //log  -----  mostrar los valores en la consola  -----
+            log.info("formValues => ", formValues);
+            //log  -----------------------------------------------
+
+        });
+
+    };
+
+    //  -----  preparar el formulario en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareProductForm);
+
+</script>
