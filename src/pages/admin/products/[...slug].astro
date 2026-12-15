@@ -55,6 +55,9 @@ const useSwiperSlideshow: boolean = false;
     <!--  -----  formulario de mantenimiento  -----  -->
     <form class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
+        <!--  -----  id del producto, para que el action actualice y no cree  -----  -->
+        <input type="hidden" name="id" value={product.id} />
+
         <!--  -----  datos generales  -----  -->
         <div class="mt-2">
 
@@ -357,8 +360,10 @@ const useSwiperSlideshow: boolean = false;
 
 <script>
 
-    //  -----  cargar el logger de desarrollo  -----
+    import { actions } from "astro:actions";
+    import { navigate } from "astro:transitions/client";
     import { createLogger } from "@antonydevtech/dev-logger";
+    import Swal from "sweetalert2";
 
     /** - `logger del mantenimiento de producto` */
     const log = createLogger({
@@ -388,7 +393,7 @@ const useSwiperSlideshow: boolean = false;
             return;
 
         //  -----  escuchar el envío del formulario  -----
-        $form.addEventListener("submit", (event) => {
+        $form.addEventListener("submit", async (event) => {
 
             //  -----  frenar el recargo del navegador  -----
             event.preventDefault();
@@ -416,6 +421,39 @@ const useSwiperSlideshow: boolean = false;
             //log  -----  mostrar los valores en la consola  -----
             log.info("formValues => ", formValues);
             //log  -----------------------------------------------
+
+
+            /*  
+                *  --------------------------------------------
+                *  -----  Crear o actualizar el producto  -----
+                *  --------------------------------------------
+            */
+
+
+            /** - `resultado de crear o actualizar el producto` */
+            const { data, error } = await actions.createUpdateProduct(formData);
+
+            //  -----  si el action falla, avisar y quedarse en el formulario  -----
+            if (error || !data) {
+                //log  -----  registrar el fallo  -----
+                log.error("error al guardar => ", error);
+                //log  -------------------------------
+
+                //  -----  mostrar el error  -----
+                Swal.fire({
+                    icon: "error",
+                    title: "No se pudo guardar el producto",
+                    text: error?.message ?? "Error desconocido",
+                });
+
+                //  -----  salir  -----
+                return;
+            }
+
+            //  -----  recargar la ficha con el slug guardado  -----
+            navigate(
+                `${import.meta.env.PUBLIC_URL}/admin/products/${data.slug}`,
+            );
 
         });
 
