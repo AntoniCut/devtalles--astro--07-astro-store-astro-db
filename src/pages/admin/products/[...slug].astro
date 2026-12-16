@@ -422,13 +422,14 @@ const useSwiperSlideshow: boolean = false;
             log.info("formValues => ", formValues);
             //log  -----------------------------------------------
 
+            /*
+             *  --------------------------------------------
+             *  -----  Crear o actualizar el producto  -----
+             *  --------------------------------------------
+             */
 
-            /*  
-                *  --------------------------------------------
-                *  -----  Crear o actualizar el producto  -----
-                *  --------------------------------------------
-            */
-
+            /** - `true cuando el formulario no trae id y el alta es nueva` */
+            const isNewProduct = !formData.get("id");
 
             /** - `resultado de crear o actualizar el producto` */
             const { data, error } = await actions.createUpdateProduct(formData);
@@ -448,6 +449,20 @@ const useSwiperSlideshow: boolean = false;
 
                 //  -----  salir  -----
                 return;
+            }
+
+            //  -----  avisar solo cuando el producto se acaba de crear  -----
+            if (isNewProduct) {
+                //log  -----  registrar el alta en el cliente  -----
+                log.success("producto creado => ", data.slug);
+                //log  ------------------------------------------
+
+                //  -----  mostrar el alta antes de cambiar de ficha  -----
+                await Swal.fire({
+                    icon: "success",
+                    title: "Producto creado",
+                    text: data.title,
+                });
             }
 
             //  -----  recargar la ficha con el slug guardado  -----

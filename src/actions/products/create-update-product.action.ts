@@ -21,8 +21,7 @@ const log = createLogger({
  * --------------------------------------
  * -----  `createUpdateProduct {}`  -----
  * --------------------------------------
- * - Actualiza un producto a partir del formulario de mantenimiento.
- * - El id es opcional porque la creación, en la clase siguiente, todavía no lo tiene.
+ * - Crea un producto si el formulario no trae id, y si lo trae lo actualiza.
  */
 export const createUpdateProduct = defineAction({
 
@@ -30,7 +29,6 @@ export const createUpdateProduct = defineAction({
 
     //  -----  validar el formulario; la imagen queda para después  -----
     input: z.object({
-        
         /** - `identificador del producto, ausente al crear` */
         id: z.string().optional(),
 
@@ -100,17 +98,36 @@ export const createUpdateProduct = defineAction({
         log.info("producto => ", product);
         //log  ----------------------------------------------
 
-        //  -----  intentar actualizar la fila  -----
+
+        //*  -----  crear o actualizar el producto  -----
+
+        //  -----  intentar crear o actualizar la fila  -----
         try {
             
-            //  -----  actualizar el producto por su id  -----
-            await db.update(Product).set(product).where(eq(Product.id, id));
+            //  -----  sin id en el formulario, el producto es nuevo  -----
+            if (!form.id) {
+                //log  -----  registrar el alta  -----
+                log.info("crear producto => ", product.slug);
+                //log  --------------------------------
 
+                //  -----  insertar el producto  -----
+                await db.insert(Product).values(product);
+            }
+            //  -----  con id, actualizar la fila que ya existe  -----
+            else {
+                //log  -----  registrar la actualización  -----
+                log.info("actualizar producto => ", product.slug);
+                //log  ----------------------------------------
+
+                //  -----  actualizar el producto por su id  -----
+                await db.update(Product).set(product).where(eq(Product.id, id));
+            }
         } 
         
         //  -----  si la base rechaza el cambio, devolver el error  -----
         catch (error) {
-                        
+            
+            
             /** - `mensaje que verá el formulario` */
             const message =
                 error instanceof Error

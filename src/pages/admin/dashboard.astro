@@ -46,9 +46,19 @@ const { products, totalPages } = data;
     <!--  -----  título del listado  -----  -->
     <h2 class="text-3xl">Listado de productos</h2>
 
+    <!--  -----  alta de un producto  -----  -->
+    <div class="mt-5 flex justify-end">
+
+        <a
+            href={`${import.meta.env.PUBLIC_URL}/admin/products/new`}
+            class="rounded bg-blue-500 p-2 text-white transition-all hover:bg-blue-700"
+        >
+            Nuevo producto
+        </a>
+    </div>
+
     <!--  -----  tabla de productos del panel  -----  -->
     <table class="mt-5 w-full p-4">
-        
         <!--  -----  encabezado de la tabla  -----  -->
         <thead>
             <tr class="bg-gray-100">
@@ -61,12 +71,9 @@ const { products, totalPages } = data;
 
         <!--  -----  cuerpo de la tabla  -----  -->
         <tbody>
-            
             <!--  -----  filas de la tabla  -----  -->
             {products.map((product) => (
-                                
                 <tr>
-                    
                     <!--  -----  columna de la imagen  -----  -->
                     <td>
                         <!--  -----  esto dará un error si no hay imágenes  -----  -->
@@ -79,14 +86,13 @@ const { products, totalPages } = data;
 
                     <!--  -----  columna del título  -----  -->
                     <td>
-                        
                         <!--  -----  enlace al producto  -----  -->
                         <a
                             class="cursor-pointer hover:underline"
                             href={`${import.meta.env.PUBLIC_URL}/admin/products/${product.slug}`}
                             data-astro-prefetch="load"
                         >
-                            { /*data-astro-prefetch="load"*/}
+                            {/*data-astro-prefetch="load"*/}
                             {product.title}
                         </a>
                     </td>
@@ -96,13 +102,9 @@ const { products, totalPages } = data;
 
                     <!--  -----  columna del inventario  -----  -->
                     <td>{product.stock}</td>
-
                 </tr>
-
             ))}
-
         </tbody>
-
     </table>
 
     <!--  -----  paginación de la tabla  -----  -->

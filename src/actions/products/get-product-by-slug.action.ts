@@ -4,10 +4,16 @@
     *  ----------------------------------------------------------------------------------------------------  *
  */
 
+import { createLogger } from "@antonydevtech/dev-logger";
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro/zod";
 import { db, eq, Product, ProductImage } from "astro:db";
 
+
+/** - `logger de la acción` */
+const log = createLogger({
+    scope: "getProductBySlug",
+});
 
 /**
  * ------------------------------------------
@@ -24,6 +30,61 @@ export const getProductBySlug = defineAction({
 
     //  -----  buscar el producto y sus imágenes  -----
     handler: async (slug) => {
+
+        //  -----  el slug new abre la ficha vacía para crear  -----
+        if (slug === "new") {
+            
+            //log  -----  registrar la ficha de alta  -----
+            log.info("ficha nueva");
+            //log  ---------------------------------------
+
+            /**
+             * -----------------------------
+             * -----  `newProduct {}`  -----
+             * -----------------------------
+             * - `producto vacío para el formulario de alta`
+             */
+            const newProduct = {
+                /** - `sin id: el action lo crea al guardar` */
+                id: "",
+
+                /** - `descripción de prueba` */
+                description: "Nueva descripción",
+
+                /** - `género por defecto` */
+                gender: "men",
+
+                /** - `precio de prueba` */
+                price: 100,
+
+                /** - `tallas de prueba, separadas por coma` */
+                sizes: "XS, S, M",
+
+                /** - `slug de prueba` */
+                slug: "nuevo-producto",
+
+                /** - `inventario de prueba` */
+                stock: 5,
+
+                /** - `etiquetas de prueba` */
+                tags: "shirt, men",
+
+                /** - `título de prueba` */
+                title: "Nuevo Producto",
+
+                /** - `tipo por defecto` */
+                type: "shirts",
+
+                /** - `el usuario lo pone la sesión al guardar` */
+                user: "",
+            };
+
+            //  -----  devolver el borrador sin imágenes  -----
+            return {
+                product: newProduct,
+                images: [],
+            };
+        }
 
         //  -----  buscar el producto por su slug  -----
         const [product] = await db
