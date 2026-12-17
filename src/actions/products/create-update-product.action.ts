@@ -17,6 +17,20 @@ const log = createLogger({
     scope: "createUpdateProduct",
 });
 
+/** - `peso máximo de cada imagen: 5 MB` */
+const MAX_FILE_SIZE = 5_000_000;
+
+/** - `tipos mime que acepta la carga` */
+const ACCEPTED_IMAGE_TYPES = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+    "image/gif",
+    "image/svg+xml",
+];
+
 /**
  * --------------------------------------
  * -----  `createUpdateProduct {}`  -----
@@ -27,7 +41,7 @@ export const createUpdateProduct = defineAction({
 
     accept: "form",
 
-    //  -----  validar el formulario; la imagen queda para después  -----
+    //  -----  validar el formulario y las imágenes que vengan en imageFiles  -----
     input: z.object({
         /** - `identificador del producto, ausente al crear` */
         id: z.string().optional(),
@@ -59,7 +73,31 @@ export const createUpdateProduct = defineAction({
         /** - `tipo: shirts, pants, hoodies, hats` */
         type: z.string(),
 
-        // TODO: Imagen
+        /** - `imágenes del input imageFiles; el input vacío manda un archivo de 0 bytes` */
+        imageFiles: z
+            .array(
+                z
+                    .instanceof(File)
+                    .refine(
+                        (file) => file.size <= MAX_FILE_SIZE,
+                        "La imagen no puede superar 5 MB",
+                    )
+                    .refine(
+                        (file) => {
+
+                            //  -----  un input vacío manda un archivo de 0 bytes  -----
+                            if (file.size === 0)
+                                //  -----  dejarlo pasar para no romper el guardado sin imágenes  -----
+                                return true;
+
+                            //  -----  aceptar solo los tipos de la lista  -----
+                            return ACCEPTED_IMAGE_TYPES.includes(file.type);
+
+                        },
+                        `Solo se aceptan: ${ACCEPTED_IMAGE_TYPES.join(", ")}`,
+                    ),
+            )
+            .optional(),
     }),
 
     //  -----  identificar al usuario y actualizar el producto  -----
@@ -81,8 +119,12 @@ export const createUpdateProduct = defineAction({
         log.info("usuario => ", user);
         //log  -------------------------------------------------
 
-        /** - `id del formulario, o uno nuevo si todavía no existe` */
-        const { id = UUID(), ...rest } = form;
+        /** - `id del formulario, imágenes aparte, y el resto de campos` */
+        const { id = UUID(), imageFiles, ...rest } = form;
+
+        //log  -----  ver las imágenes que llegaron, sin meterlas en la fila  -----
+        log.info("imageFiles => ", imageFiles);
+        //log  ---------------------------------------------------------------
 
         //  -----  dejar el slug en minúsculas, sin espacios  -----
         rest.slug = rest.slug.toLowerCase().replaceAll(" ", "-").trim();
@@ -98,12 +140,10 @@ export const createUpdateProduct = defineAction({
         log.info("producto => ", product);
         //log  ----------------------------------------------
 
-
         //*  -----  crear o actualizar el producto  -----
 
         //  -----  intentar crear o actualizar la fila  -----
         try {
-            
             //  -----  sin id en el formulario, el producto es nuevo  -----
             if (!form.id) {
                 //log  -----  registrar el alta  -----
@@ -122,12 +162,8 @@ export const createUpdateProduct = defineAction({
                 //  -----  actualizar el producto por su id  -----
                 await db.update(Product).set(product).where(eq(Product.id, id));
             }
-        } 
-        
-        //  -----  si la base rechaza el cambio, devolver el error  -----
-        catch (error) {
-            
-            
+        } catch (error) {
+            //  -----  si la base rechaza el cambio, devolver el error  -----
             /** - `mensaje que verá el formulario` */
             const message =
                 error instanceof Error

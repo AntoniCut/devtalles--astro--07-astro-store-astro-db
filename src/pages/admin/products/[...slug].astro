@@ -392,6 +392,41 @@ const useSwiperSlideshow: boolean = false;
             //  -----  salir  -----
             return;
 
+        /** - `input de imágenes del formulario` */
+        const $fileInput =
+            $form.querySelector<HTMLInputElement>("#file-upload");
+
+        //  -----  avisar cuando el usuario elige archivos  -----
+        if ($fileInput)
+            //  -----  escuchar el cambio del input  -----
+            $fileInput.addEventListener("change", () => {
+
+                /** - `archivos elegidos, sin el archivo vacío del input` */
+                const files = Array.from($fileInput.files ?? []).filter(
+                    (file) => file.size > 0,
+                );
+
+                //  -----  sin archivos reales, no hay nada que avisar  -----
+                if (files.length === 0)
+                    //  -----  salir  -----
+                    return;
+
+                /** - `nombres de los archivos elegidos` */
+                const names = files.map((file) => file.name).join(", ");
+
+                //log  -----  registrar la selección en el cliente  -----
+                log.info("archivos añadidos => ", names);
+                //log  -----------------------------------------------
+
+                //  -----  confirmar la selección antes de guardar  -----
+                Swal.fire({
+                    icon: "success",
+                    title: "Archivos añadidos",
+                    text: names,
+                });
+
+            });
+
         //  -----  escuchar el envío del formulario  -----
         $form.addEventListener("submit", async (event) => {
 
