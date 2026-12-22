@@ -19,6 +19,9 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `GOOGLE_CLIENT_SECRET` | Secreto OAuth de Google | `auth.config.ts` |
 | `PUBLIC_URL` | Prefijo de los enlaces internos, del favicon y de las imágenes del catálogo | `Navbar`, `Logo`, `CartCounter`, `ProductCard`, `ProductPagination`, layouts |
 | `PUBLIC_APP_URL` | URL absoluta de la imagen principal de la ficha | `src/pages/products/[...slug].astro` |
+| `CLOUDINARY_CLOUD_NAME` | Nombre de la nube de Cloudinary | `src/utils/image-upload.ts` |
+| `CLOUDINARY_API_KEY` | Llave pública de la cuenta de Cloudinary | `src/utils/image-upload.ts` |
+| `CLOUDINARY_API_SECRET` | Secreto de la cuenta de Cloudinary; solo se lee en el servidor | `src/utils/image-upload.ts` |
 
 `.env.template` es la plantilla de referencia; el código es la fuente de verdad de qué se lee.
 
@@ -42,10 +45,11 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Base | Astro DB con `Role`, `User`, `Product` y `ProductImage` en `db/config.ts`. El seed inserta los roles, dos usuarios con contraseña hasheada y el catálogo con sus imágenes en un `db.batch`. |
 | Auth.js | `auth.config.ts` con Google y credenciales. Las credenciales buscan el usuario por correo y comparan el hash con bcrypt. El callback `signIn` da de alta al usuario de Google con rol `user` y rechaza el correo sin verificar. `jwt` y `session` publican id y rol. |
 | Middleware | Lee la sesión con `getSession` y publica `locals.isLoggedIn`, `locals.isAdmin` y `locals.user`. Saca de `/dashboard*` a quien no es admin, y de `/login` y `/register` a quien ya inició sesión. |
-| Acciones | `loginUser`, `logout`, `registerUser`, `getProductsByPage` y `getProductBySlug`, registradas en `src/actions/index.ts`. |
+| Acciones | `loginUser`, `logout`, `registerUser`, `getProductsByPage`, `getProductBySlug` y `createUpdateProduct`, registradas en `src/actions/index.ts`. |
 | Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
 | Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
 | Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
+| Mantenimiento | `/admin/products/[...slug]` edita o crea un producto (el slug `new` abre la ficha vacía). El formulario arma las tallas y llama a `createUpdateProduct`; con imágenes elegidas, la acción sube cada archivo con `ImageUpload` y registra la `secure_url`, y avisa con SweetAlert2 al seleccionar archivos y al crear. |
 | Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. "Añadir al carrito" valida la talla, graba en la cookie y actualiza el nanostore `itemsInCart` sin navegar (la navegación a `/cart` vuelve en 15-12). `/cart` llama al action `loadProductsFromCart`, pinta los productos y el resumen con `Formatter.currency`, y "Remover" borra de la cookie, actualiza el nanostore y recarga. `CartCounter` (React, `client:load`) lee `itemsInCart` y muestra el badge solo si hay ítems; `PAGAR` sigue inerte. |
 | 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
 
@@ -57,7 +61,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `src/actions/` | Server actions de autenticación y de productos |
 | `src/components/` | `shared/` (Navbar, Logo), `products/` (listado, tarjeta, paginación, carruseles) y `cart/` (CartCounter) |
 | `src/interfaces/` | `ProductWithImages` y `CartItem`, importados desde sus archivos directos |
-| `src/utils/` | `CartCookiesClient`, importado desde su archivo directo |
+| `src/utils/` | `CartCookiesClient`, `Formatter` e `ImageUpload`, importados desde sus archivos directos |
 | `src/layouts/` | `Layout`, `AuthLayout` y `404Layout` |
 | `src/pages/` | `/`, `/login`, `/register`, `/404`, `/cart` y `/products/[...slug]` |
 | `references/` | Notas propias sobre Astro DB, actions, cookies, middleware y Auth.js |
@@ -68,8 +72,9 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 
 - En `/cart` "Remover" ya borra el producto de la cookie y recarga la pantalla; el botón "PAGAR" todavía no hace nada.
 - "Añadir al carrito" actualiza el nanostore `itemsInCart` y navega a `/cart` con `navigate()`, sin recarga completa; el contador del navbar vive en un island con `transition:persist`.
+- `createUpdateProduct` sube las imágenes a Cloudinary y registra la URL, pero todavía no graba filas en `ProductImage` ni sube los archivos en paralelo: eso llega en la clase 16-12.
 
 
 ## Siguiente paso
 
-Sección 15 completa. Lo siguiente es la sección de mantenimiento de productos (crear productos y subir imágenes).
+Clase 16-12: grabar las imágenes subidas en `ProductImage` dentro de un `db.batch` y subirlas en paralelo con `Promise.all`.

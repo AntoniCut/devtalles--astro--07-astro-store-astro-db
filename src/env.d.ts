@@ -49,6 +49,15 @@ interface ImportMetaEnv {
 
     /** - `secreto de cliente de google` */
     readonly GOOGLE_CLIENT_SECRET: string;
+
+    /** - `nombre de la nube de cloudinary` */
+    readonly CLOUDINARY_CLOUD_NAME: string;
+
+    /** - `llave pública de cloudinary` */
+    readonly CLOUDINARY_API_KEY: string;
+
+    /** - `secreto de cloudinary, solo en el servidor` */
+    readonly CLOUDINARY_API_SECRET: string;
 }
 
 

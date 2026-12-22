@@ -10,6 +10,7 @@ import { z } from "astro/zod";
 import { db, eq, Product } from "astro:db";
 import { getSession } from "auth-astro/server";
 import { v4 as UUID } from "uuid";
+import { ImageUpload } from "@/src/utils/image-upload";
 
 
 /** - `logger de la acción` */
@@ -120,7 +121,10 @@ export const createUpdateProduct = defineAction({
         //log  -------------------------------------------------
 
         /** - `id del formulario, imágenes aparte, y el resto de campos` */
-        const { id = UUID(), imageFiles, ...rest } = form;
+        const { id: formId, imageFiles, ...rest } = form;
+
+        /** - `id del producto: el del formulario o uno nuevo cuando el campo viene vacío` */
+        const id = formId || UUID();
 
         //log  -----  ver las imágenes que llegaron, sin meterlas en la fila  -----
         log.info("imageFiles => ", imageFiles);
@@ -142,10 +146,30 @@ export const createUpdateProduct = defineAction({
 
         //*  -----  crear o actualizar el producto  -----
 
-        //  -----  intentar crear o actualizar la fila  -----
+        //  -----  intentar subir las imágenes y grabar la fila  -----
         try {
+            
+            //  -----  recorrer las imágenes que llegaron en el formulario  -----
+            for (const imageFile of imageFiles ?? []) {
+                //  -----  un input vacío manda un archivo de 0 bytes: no hay nada que subir  -----
+                if (imageFile.size <= 0)
+                    //  -----  pasar a la siguiente imagen  -----
+                    continue;
+
+                //log  -----  registrar la imagen que se va a subir  -----
+                log.info("subir imagen => ", imageFile.name);
+                //log  ----------------------------------------------------
+
+                /** - `url segura de la imagen recién subida` */
+                const url = await ImageUpload.upload(imageFile);
+
+                //log  -----  registrar la url devuelta por el adaptador  -----
+                log.info("url de la imagen => ", url);
+                //log  -----------------------------------------------------
+            }
+
             //  -----  sin id en el formulario, el producto es nuevo  -----
-            if (!form.id) {
+            if (!formId) {
                 //log  -----  registrar el alta  -----
                 log.info("crear producto => ", product.slug);
                 //log  --------------------------------
@@ -163,7 +187,7 @@ export const createUpdateProduct = defineAction({
                 await db.update(Product).set(product).where(eq(Product.id, id));
             }
         } catch (error) {
-            //  -----  si la base rechaza el cambio, devolver el error  -----
+            //  -----  si la subida o la base fallan, devolver el error  -----
             /** - `mensaje que verá el formulario` */
             const message =
                 error instanceof Error
