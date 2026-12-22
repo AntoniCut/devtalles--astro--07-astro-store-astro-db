@@ -312,8 +312,8 @@ const useSwiperSlideshow: boolean = false;
                         </tr>
                     </thead>
                     <tbody>
-                        {images.map((image) => (
-                            <tr class="border">
+                        {productImageRows.map(({ id, image }) => (
+                            <tr id={id} class="border">
                                 <td class="flex justify-center">
                                     <ProductImage
                                         src={image}
@@ -325,6 +325,7 @@ const useSwiperSlideshow: boolean = false;
                                     <button
                                         type="button"
                                         class="btn-delete-image"
+                                        data-id={id}
                                     >
                                         X
                                     </button>
@@ -509,7 +510,232 @@ const useSwiperSlideshow: boolean = false;
 
     };
 
+    /**
+     * --------------------------------------------
+     * -----  `showDefaultSlideshowImage()`  -----
+     * --------------------------------------------
+     * - Deja el placeholder en el carrusel cuando ya no quedan imágenes.
+     */
+    const showDefaultSlideshowImage = (): void => {
+
+        /** - `ruta pública del placeholder del catálogo` */
+        const placeholderSrc = "/images/products/no-image.png";
+
+        /** - `carrusel nativo de la ficha` */
+        const $slideshow =
+            document.querySelector<HTMLElement>("[data-slideshow]");
+
+        //  -----  actualizar el carrusel nativo si está en la página  -----
+        if ($slideshow) {
+            /** - `pista con las imágenes del carrusel` */
+            const $track = $slideshow.querySelector<HTMLElement>(
+                "[data-slideshow-track]",
+            );
+
+            //  -----  con pista, dejar solo el placeholder  -----
+            if ($track) {
+                //  -----  vaciar la pista sin innerHTML  -----
+                while ($track.firstChild) {
+                    //  -----  quitar el primer hijo  -----
+                    $track.removeChild($track.firstChild);
+                }
+
+                /** - `slide del placeholder` */
+                const $li = document.createElement("li");
+
+                //  -----  mismas clases que el slide del componente  -----
+                $li.className = "w-full shrink-0 snap-center";
+
+                /** - `imagen por defecto` */
+                const $img = document.createElement("img");
+
+                //  -----  apuntar al placeholder  -----
+                $img.src = placeholderSrc;
+
+                //  -----  texto alternativo del placeholder  -----
+                $img.alt = "Sin imagen";
+
+                //  -----  mismas clases que las imágenes del carrusel  -----
+                $img.className = "h-100 w-full object-contain px-10 md:h-150";
+
+                //  -----  montar el slide  -----
+                $li.appendChild($img);
+
+                //  -----  dejar solo el placeholder en la pista  -----
+                $track.appendChild($li);
+
+                //  -----  quitar flechas y puntos: ya no hay más de una imagen  -----
+                $slideshow
+                    .querySelectorAll(".slideshow-arrow")
+                    .forEach(($arrow) => {
+
+                        //  -----  quitar la flecha  -----
+                        $arrow.remove();
+
+                    });
+
+                /** - `lista de puntos del carrusel` */
+                const $dotsList = $slideshow.querySelector(
+                    "ul:not([data-slideshow-track])",
+                );
+
+                //  -----  quitar los puntos si existen  -----
+                $dotsList?.remove();
+            }
+        }
+
+        /** - `carrusel Swiper de la ficha` */
+        const $swiper = document.querySelector<HTMLElement>(
+            "[data-product-swiper]",
+        );
+
+        //  -----  actualizar el Swiper si está en la página  -----
+        if ($swiper) {
+            /** - `wrapper de slides de Swiper` */
+            const $wrapper = $swiper.querySelector(".swiper-wrapper");
+
+            //  -----  con wrapper, dejar solo el placeholder  -----
+            if ($wrapper) {
+                //  -----  vaciar el wrapper sin innerHTML  -----
+                while ($wrapper.firstChild) {
+                    //  -----  quitar el primer hijo  -----
+                    $wrapper.removeChild($wrapper.firstChild);
+                }
+
+                /** - `slide del placeholder` */
+                const $slide = document.createElement("div");
+
+                //  -----  clase de slide de Swiper  -----
+                $slide.className = "swiper-slide";
+
+                /** - `imagen por defecto` */
+                const $img = document.createElement("img");
+
+                //  -----  apuntar al placeholder  -----
+                $img.src = placeholderSrc;
+
+                //  -----  texto alternativo del placeholder  -----
+                $img.alt = "Sin imagen";
+
+                //  -----  mismas clases que las imágenes del Swiper  -----
+                $img.className = "h-full w-full object-contain px-10";
+
+                //  -----  montar el slide  -----
+                $slide.appendChild($img);
+
+                //  -----  dejar solo el placeholder en el wrapper  -----
+                $wrapper.appendChild($slide);
+
+                //  -----  quitar controles de navegación  -----
+                $swiper
+                    .querySelectorAll(
+                        ".swiper-button-prev, .swiper-button-next, .swiper-pagination",
+                    )
+                    .forEach(($control) => {
+
+                        //  -----  quitar el control  -----
+                        $control.remove();
+
+                    });
+            }
+        }
+
+    };
+
+    /**
+     * -------------------------------------
+     * -----  `prepareDeleteImages()`  -----
+     * -------------------------------------
+     * - Engancha los botones X para borrar una imagen sin recargar el formulario.
+     */
+    const prepareDeleteImages = (): void => {
+
+        /*
+         *  ---------------------------------
+         *  -----  Referencias al HTML  -----
+         *  ---------------------------------
+         */
+
+        /** - `botones X de cada fila de imagen` */
+        const $btnsDeleteImage =
+            document.querySelectorAll<HTMLButtonElement>(".btn-delete-image");
+
+        //  -----  enganchar el click de cada botón  -----
+        $btnsDeleteImage.forEach(($btn) => {
+
+            //  -----  escuchar el click de borrado  -----
+            $btn.addEventListener("click", async (event) => {
+
+                //  -----  frenar el submit del formulario  -----
+                event.preventDefault();
+
+                /** - `id de la fila ProductImage en data-id` */
+                const id = $btn.getAttribute("data-id");
+
+                //  -----  sin id no hay nada que borrar  -----
+                if (!id)
+                    //  -----  salir  -----
+                    return;
+
+                //log  -----  registrar el id que se va a borrar  -----
+                log.info("eliminar imagen => ", id);
+                //log  ---------------------------------------------
+
+                /** - `resultado de la action de borrado` */
+                const { error } = await actions.deleteProductImage(id);
+
+                //  -----  si el action falla, avisar y quedarse  -----
+                if (error) {
+                    //log  -----  registrar el fallo  -----
+                    log.error("error al eliminar imagen => ", error);
+                    //log  -----------------------------------------
+
+                    //  -----  mostrar el error  -----
+                    Swal.fire({
+                        icon: "error",
+                        title: "No se pudo eliminar la imagen",
+                        text: error.message ?? "Error desconocido",
+                    });
+
+                    //  -----  salir  -----
+                    return;
+                }
+
+                /** - `fila de la tabla con el mismo id` */
+                const $tr = document.getElementById(id);
+
+                //  -----  quitar la fila del DOM si sigue en la página  -----
+                $tr?.remove();
+
+                //  -----  si no quedan filas, mostrar la imagen por defecto  -----
+                if (
+                    document.querySelectorAll(".btn-delete-image").length === 0
+                ) {
+                    //  -----  dejar el placeholder en el carrusel  -----
+                    showDefaultSlideshowImage();
+                }
+
+                //log  -----  registrar el borrado en el cliente  -----
+                log.success("imagen eliminada => ", id);
+                //log  ---------------------------------------------
+
+                //  -----  confirmar el borrado al usuario  -----
+                Swal.fire({
+                    icon: "success",
+                    title: "Imagen eliminada",
+                    text: "La imagen se eliminó correctamente",
+                });
+
+            });
+
+        });
+
+    };
+
     //  -----  preparar el formulario en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareProductForm);
+
+    //  -----  preparar el borrado de imágenes en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareDeleteImages);
 
 </script>

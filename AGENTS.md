@@ -1,6 +1,6 @@
 ## Project
 
-Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 wired it to the product page and a first `/cart` page. Section 15 is complete and section 16 covers product maintenance; class 16-12 uploads product images to Cloudinary in parallel and persists them with the product in one `db.batch`. Class 16-13 adds `ImageUpload.delete` and the `deleteProductImage` action; class 16-14 is next.
+Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 wired it to the product page and a first `/cart` page. Section 15 is complete and section 16 covers product maintenance; class 16-12 uploads product images to Cloudinary in parallel and persists them with the product in one `db.batch`. Class 16-13 adds `ImageUpload.delete` and the `deleteProductImage` action; class 16-14 wires the admin delete buttons to that action and removes the table row from the DOM. Class 16-15 (drag and drop) is next.
 
 Course material lives outside this repository in `/home/antonydev/antonydev-scrapping-cursos/devtalles/astro/`: `clases/15-*.md`, `transcripciones/15-*.srt` and `INDICE.md`. Read the class file and its transcript before implementing a class.
 
@@ -63,7 +63,8 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
 - `createUpdateProduct` uploads the selected images in parallel through `ImageUpload` and writes the product plus its `ProductImage` rows in a single `db.batch`, so a failed upload leaves no rows behind and a failed write leaves no product.
 - The Cloudinary upload works only from the server: `ImageUpload` reads `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` from `import.meta.env`, so it must never be imported into a client script.
-- `deleteProductImage` removes a `ProductImage` row and, when the url includes `http`, also calls `ImageUpload.delete` against Cloudinary; local `/products/...` seed images are left on disk. The admin UI does not call this action yet (class 16-14).
+- `deleteProductImage` removes a `ProductImage` row and, when the url includes `http`, also calls `ImageUpload.delete` against Cloudinary; local `/products/...` seed images are left on disk. The admin product page calls it from `.btn-delete-image` and removes the matching `<tr id={imageId}>` without a full navigation; when no rows remain, the slideshow is replaced with `no-image.png`. Deleted images can still linger in the slideshow until the last one is removed or the page reloads.
+- Admin image rows use the ProductImage `id` as the `<tr>` id and as `data-id` on the button; the script looks up the row with `getElementById` because a UUID can start with a digit and break `querySelector("#…")`.
 
 ## Documentation
 
