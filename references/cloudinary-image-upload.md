@@ -57,20 +57,39 @@ Ninguna lleva el prefijo `PUBLIC_`, así que **no llegan al cliente**. Si `Image
 
 ## Uso en la action
 
-`createUpdateProduct` recorre `imageFiles` dentro del `try` que envuelve la escritura en la base. Un input de archivo vacío manda un `File` de 0 bytes, así que se salta con `if (imageFile.size <= 0) continue`.
+`createUpdateProduct` sube las imágenes en paralelo y graba producto e imágenes en un solo `db.batch`.
+
+1. Se descartan los archivos de 0 bytes (el input vacío manda un `File` vacío).
+2. `Promise.all` sobre un `map` lanza todas las subidas a la vez: con 3 imágenes, las 3 empiezan juntas en vez de esperarse una detrás de otra.
+3. Las `secure_url` resueltas se encolan como filas de `ProductImage`.
+4. `db.batch` graba producto + imágenes en una transacción: o entra todo, o no entra nada.
 
 ```ts
-for (const imageFile of imageFiles ?? []) {
-    if (imageFile.size <= 0) continue;
+const urls = await Promise.all(files.map((file) => ImageUpload.upload(file)));
 
-    const url = await ImageUpload.upload(imageFile);
-}
+const queries: ProductBatchQuery[] = [];
+queries.push(db.insert(Product).values(product));
+secureUrls.forEach((imageUrl) => {
+    queries.push(db.insert(ProductImage).values(imageObj));
+});
+await db.batch([queries[0], ...queries.slice(1)]);
 ```
 
-## Pendiente (clase 16-12)
+## Tipado del lote
 
-- Las URLs se registran en el log pero todavía no se insertan como filas de `ProductImage`.
-- Las subidas son secuenciales: con varias imágenes conviene `Promise.all` sobre un `map` y encolar las inserciones en un `db.batch` para que producto e imágenes se graben juntos (ver `references/astro-db-batch-transactions.md`).
+El curso usa `any[]` porque no encontraba el tipo. Acá se deriva del propio `db.batch`, sin `any`:
+
+```ts
+type ProductBatchQuery = Parameters<typeof db.batch>[0][number];
+```
+
+`db.batch` tipa el argumento como tupla **no vacía** `[BatchItem, ...BatchItem[]]`, no como `BatchItem[]`. Por eso se arma el arreglo y se pasa `[queries[0], ...queries.slice(1)]`: el primer elemento explícito satisface el tipo sin casts. Es el mismo patrón del seed (ver `references/astro-db-batch-transactions.md`).
+
+## Orden de las operaciones
+
+Subir primero y grabar después es deliberado: si una subida falla, `Promise.all` rechaza y el `catch` devuelve el error **antes** de tocar la base. No quedan filas de imagen apuntando a URLs que nunca existieron.
+
+El caso inverso — la base falla después de subir — sí deja las imágenes huérfanas en Cloudinary, porque borrarlas exigiría `public_id` y una llamada extra. Es aceptable: se limpian desde la Media Library.
 
 ## Referencias
 

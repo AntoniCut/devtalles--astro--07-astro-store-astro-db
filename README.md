@@ -49,7 +49,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
 | Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
 | Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
-| Mantenimiento | `/admin/products/[...slug]` edita o crea un producto (el slug `new` abre la ficha vacía). El formulario arma las tallas y llama a `createUpdateProduct`; con imágenes elegidas, la acción sube cada archivo con `ImageUpload` y registra la `secure_url`, y avisa con SweetAlert2 al seleccionar archivos y al crear. |
+| Mantenimiento | `/admin/products/[...slug]` edita o crea un producto (el slug `new` abre la ficha vacía). El formulario arma las tallas y llama a `createUpdateProduct`; con imágenes elegidas, la acción las sube en paralelo con `ImageUpload` y graba producto e imágenes en un solo `db.batch`, con avisos de SweetAlert2 al seleccionar archivos y al crear. |
 | Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. "Añadir al carrito" valida la talla, graba en la cookie y actualiza el nanostore `itemsInCart` sin navegar (la navegación a `/cart` vuelve en 15-12). `/cart` llama al action `loadProductsFromCart`, pinta los productos y el resumen con `Formatter.currency`, y "Remover" borra de la cookie, actualiza el nanostore y recarga. `CartCounter` (React, `client:load`) lee `itemsInCart` y muestra el badge solo si hay ítems; `PAGAR` sigue inerte. |
 | 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
 
@@ -72,9 +72,9 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 
 - En `/cart` "Remover" ya borra el producto de la cookie y recarga la pantalla; el botón "PAGAR" todavía no hace nada.
 - "Añadir al carrito" actualiza el nanostore `itemsInCart` y navega a `/cart` con `navigate()`, sin recarga completa; el contador del navbar vive en un island con `transition:persist`.
-- `createUpdateProduct` sube las imágenes a Cloudinary y registra la URL, pero todavía no graba filas en `ProductImage` ni sube los archivos en paralelo: eso llega en la clase 16-12.
+- Al editar un producto, cada imagen nueva se agrega a las que ya tenía; todavía no se pueden borrar imágenes desde el formulario (el botón "X" no hace nada).
 
 
 ## Siguiente paso
 
-Clase 16-12: grabar las imágenes subidas en `ProductImage` dentro de un `db.batch` y subirlas en paralelo con `Promise.all`.
+Clase 16-13: eliminar imágenes de un producto.

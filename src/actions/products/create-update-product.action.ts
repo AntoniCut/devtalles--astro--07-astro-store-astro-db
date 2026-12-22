@@ -7,7 +7,7 @@
 import { createLogger } from "@antonydevtech/dev-logger";
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro/zod";
-import { db, eq, Product } from "astro:db";
+import { db, eq, Product, ProductImage } from "astro:db";
 import { getSession } from "auth-astro/server";
 import { v4 as UUID } from "uuid";
 import { ImageUpload } from "@/src/utils/image-upload";
@@ -148,25 +148,32 @@ export const createUpdateProduct = defineAction({
 
         //  -----  intentar subir las imágenes y grabar la fila  -----
         try {
-            
-            //  -----  recorrer las imágenes que llegaron en el formulario  -----
-            for (const imageFile of imageFiles ?? []) {
-                //  -----  un input vacío manda un archivo de 0 bytes: no hay nada que subir  -----
-                if (imageFile.size <= 0)
-                    //  -----  pasar a la siguiente imagen  -----
-                    continue;
+            /** - `urls seguras de las imágenes ya subidas` */
+            const secureUrls: string[] = [];
 
-                //log  -----  registrar la imagen que se va a subir  -----
-                log.info("subir imagen => ", imageFile.name);
-                //log  ----------------------------------------------------
+            /** - `archivos reales del formulario, sin el archivo vacío del input` */
+            const files = (imageFiles ?? []).filter((file) => file.size > 0);
 
-                /** - `url segura de la imagen recién subida` */
-                const url = await ImageUpload.upload(imageFile);
+            //  -----  subir todas las imágenes a la vez, no una detrás de otra  -----
+            if (files.length > 0) {
+                //log  -----  registrar cuántas imágenes se van a subir  -----
+                log.info("imágenes a subir => ", files.length);
+                //log  ---------------------------------------------------
 
-                //log  -----  registrar la url devuelta por el adaptador  -----
-                log.info("url de la imagen => ", url);
-                //log  -----------------------------------------------------
+                /** - `urls que resuelven todas las subidas de las imágenes en paralelo` */
+                const urls = await Promise.all(
+                    files.map((file) => ImageUpload.upload(file)),
+                );
+
+                //  -----  acumular las urls para encolarlas en el lote  -----
+                secureUrls.push(...urls);
             }
+
+            /** - `una operación encolada; db.batch exige al menos una` */
+            type ProductBatchQuery = Parameters<typeof db.batch>[0][number];
+
+            /** - `operaciones del lote: el producto y sus imágenes` */
+            const queries: ProductBatchQuery[] = [];
 
             //  -----  sin id en el formulario, el producto es nuevo  -----
             if (!formId) {
@@ -174,8 +181,8 @@ export const createUpdateProduct = defineAction({
                 log.info("crear producto => ", product.slug);
                 //log  --------------------------------
 
-                //  -----  insertar el producto  -----
-                await db.insert(Product).values(product);
+                //  -----  encolar la inserción del producto  -----
+                queries.push(db.insert(Product).values(product));
             }
             //  -----  con id, actualizar la fila que ya existe  -----
             else {
@@ -183,9 +190,33 @@ export const createUpdateProduct = defineAction({
                 log.info("actualizar producto => ", product.slug);
                 //log  ----------------------------------------
 
-                //  -----  actualizar el producto por su id  -----
-                await db.update(Product).set(product).where(eq(Product.id, id));
+                //  -----  encolar la actualización del producto  -----
+                queries.push(
+                    db.update(Product).set(product).where(eq(Product.id, id)),
+                );
             }
+
+            //  -----  encolar una fila de imagen por cada url subida  -----
+            secureUrls.forEach((imageUrl) => {
+
+                /** - `fila ProductImage enlazada al producto` */
+                const imageObj = {
+                    id: UUID(),
+                    image: imageUrl,
+                    productId: product.id,
+                };
+
+                //  -----  añadir la inserción de la imagen al lote  -----
+                queries.push(db.insert(ProductImage).values(imageObj));
+
+            });
+
+            //log  -----  registrar cuántas operaciones van en el lote  -----
+            log.info("operaciones en el lote => ", queries.length);
+            //log  -----------------------------------------------------
+
+            //  -----  grabar producto e imágenes en una sola transacción  -----
+            await db.batch([queries[0], ...queries.slice(1)]);
         } catch (error) {
             //  -----  si la subida o la base fallan, devolver el error  -----
             /** - `mensaje que verá el formulario` */

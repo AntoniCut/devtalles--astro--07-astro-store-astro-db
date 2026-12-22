@@ -1,6 +1,6 @@
 ## Project
 
-Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 wired it to the product page and a first `/cart` page. Section 15 is complete and section 16 covers product maintenance; class 16-11 added the `ImageUpload` adapter that uploads product images to Cloudinary. Class 16-12 is next.
+Astro Store: an SSR Astro 6.4.8 store on Astro DB that follows the DevTalles Astro course. Section 14 (products, pagination, SEO) is done; class 15-05 added the cart cookie adapter and class 15-06 wired it to the product page and a first `/cart` page. Section 15 is complete and section 16 covers product maintenance; class 16-12 uploads product images to Cloudinary in parallel and persists them with the product in one `db.batch`. Class 16-13 is next.
 
 Course material lives outside this repository in `/home/antonydev/antonydev-scrapping-cursos/devtalles/astro/`: `clases/15-*.md`, `transcripciones/15-*.srt` and `INDICE.md`. Read the class file and its transcript before implementing a class.
 
@@ -61,7 +61,7 @@ Astro 6.4.8 has no `astro dev --background`, `astro dev stop`, or `astro dev sta
 - "Añadir al carrito" writes the cookie, updates the `itemsInCart` nanostore and navigates to `/cart` with `navigate()`; `CartCounter` is hydrated with `client:load`, persisted with `transition:persist`, seeded from `initialCount` and shows the badge only when there are items.
 - Every `pnpm dev` start recreates and reseeds the local Astro DB through the Netlify adapter emulation, so product ids change on each restart and a cart cookie stored before it points to products that no longer exist. Re-add products after a restart when testing.
 - `pnpm build` fails before bundling: Astro DB refuses a production build without `--remote` or `ASTRO_DATABASE_FILE`.
-- `createUpdateProduct` uploads each selected image through `ImageUpload` and logs the returned `secure_url`, but it does not persist `ProductImage` rows yet and uploads run one file at a time; class 16-12 adds the batch insert and the parallel upload.
+- `createUpdateProduct` uploads the selected images in parallel through `ImageUpload` and writes the product plus its `ProductImage` rows in a single `db.batch`, so a failed upload leaves no rows behind and a failed write leaves no product.
 - The Cloudinary upload works only from the server: `ImageUpload` reads `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` from `import.meta.env`, so it must never be imported into a client script.
 
 ## Documentation
