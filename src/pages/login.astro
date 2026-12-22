@@ -288,6 +288,7 @@ const rememberMe = !!email;
                 await signIn("google", googleSignInOptions);
             }
 
+            //  -----  si la petición a auth.js falla, avisar  -----
             catch (error) {
 
                 //  -----  si la petición a auth.js falla, avisar  -----

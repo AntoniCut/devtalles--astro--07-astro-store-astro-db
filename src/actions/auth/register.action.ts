@@ -93,6 +93,7 @@ export const registerUser = defineAction({
             });
         }
 
+        //  -----  si falló la inserción, buscar si otra petición ya creó ese correo  -----
         catch {
 
             //  -----  buscar si otra petición ya creó ese correo  -----
@@ -114,6 +115,7 @@ export const registerUser = defineAction({
                 }
             }
 
+            //  -----  si falló la lectura, avisar  -----
             catch (error) {
 
                 //  -----  si la lectura también falla, seguir con el error genérico  -----

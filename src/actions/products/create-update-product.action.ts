@@ -220,6 +220,7 @@ export const createUpdateProduct = defineAction({
             await db.batch([queries[0], ...queries.slice(1)]);
         }
 
+        //  -----  si falló la subida o la base, avisar  -----
         catch (error) {
 
             //  -----  si la subida o la base fallan, devolver el error  -----
