@@ -50,9 +50,9 @@ export const loadProductsFromCart = defineAction({
             cart = rawCart ? JSON.parse(rawCart) : [];
         }
 
-        //  -----  si falló la deserialización, avisar  -----
         catch {
 
+            //  -----  si falló la deserialización, avisar  -----
             //  -----  tratar una cookie corrupta como carrito vacío  -----
             cart = [];
         }

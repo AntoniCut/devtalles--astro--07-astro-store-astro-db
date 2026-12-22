@@ -29,7 +29,7 @@ const roles = [
  * - Usuario administrador de prueba.
  */
 const johnDoe = {
-    id: 'ABC-123-JOHN',//UUID(),
+    id: "ABC-123-JOHN", //UUID(),
     name: "John Doe",
     email: "john.doe@google.com",
     password: bcrypt.hashSync("123456"),
@@ -43,7 +43,7 @@ const johnDoe = {
  * - Usuario común de prueba.
  */
 const janeDoe = {
-    id: 'ABC-123-JANE',//UUID(),
+    id: "ABC-123-JANE", //UUID(),
     name: "Jane Doe",
     email: "jane.doe@google.com",
     password: bcrypt.hashSync("123456"),

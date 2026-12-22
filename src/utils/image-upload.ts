@@ -69,4 +69,44 @@ export class ImageUpload {
         //  -----  devolver la url segura de la imagen  -----
         return response.secure_url;
     }
+
+    /**
+     * ------------------------------------
+     * -----  `delete(image: string)`  -----
+     * ------------------------------------
+     * - Elimina una imagen de Cloudinary a partir de su url segura.
+     */
+    static async delete(image: string): Promise<boolean> {
+        /** - `nombre del archivo con extensión, último segmento de la url` */
+        const imageName = image.split("/").pop() ?? "";
+
+        /** - `public_id de cloudinary, sin la extensión` */
+        const imageId = imageName.split(".")[0];
+
+        //  -----  intentar borrar el asset en cloudinary  -----
+        try {
+
+            /** - `respuesta del destroy de cloudinary` */
+            const resp = await cloudinary.uploader.destroy(imageId);
+
+            //log  -----  ver el resultado de la eliminación  -----
+            log.debug("imagen eliminada => ", resp);
+            //log  ---------------------------------------------
+
+            //  -----  indicar que la eliminación fue correcta  -----
+            return true;
+        }
+
+        //  -----  si falló la eliminación, avisar y devolver false  -----
+        catch (error) {
+
+            //  -----  si cloudinary falla, avisar y devolver false  -----
+            //log  -----  registrar el error de la eliminación  -----
+            log.error("error al eliminar imagen => ", error);
+            //log  -----------------------------------------------
+
+            //  -----  indicar que no se eliminó  -----
+            return false;
+        }
+    }
 }

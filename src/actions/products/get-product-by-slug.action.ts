@@ -33,7 +33,6 @@ export const getProductBySlug = defineAction({
 
         //  -----  el slug new abre la ficha vacía para crear  -----
         if (slug === "new") {
-            
             //log  -----  registrar la ficha de alta  -----
             log.info("ficha nueva");
             //log  ---------------------------------------
