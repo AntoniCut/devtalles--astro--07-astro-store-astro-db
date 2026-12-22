@@ -278,6 +278,7 @@ const rememberMe = !!email;
 
             //  -----  intentar el ingreso con google  -----
             try {
+
                 /** - `ruta post-login que el tipo de signIn no declara` */
                 const googleSignInOptions = {
                     callbackUrl: `${window.location.origin}/`,
@@ -285,7 +286,10 @@ const rememberMe = !!email;
 
                 //  -----  abrir el ingreso de google  -----
                 await signIn("google", googleSignInOptions);
-            } catch (error) {
+            }
+
+            catch (error) {
+
                 //  -----  si la petición a auth.js falla, avisar  -----
                 //  -----  dejar el error en la consola  -----
                 console.log(error);

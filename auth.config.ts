@@ -134,6 +134,7 @@ export default defineConfig({
 
             //  -----  intentar el alta del usuario nuevo  -----
             try {
+
                 //  -----  crear el usuario con el rol de usuario  -----
                 await db.insert(User).values({
                     id: crypto.randomUUID(),
@@ -142,7 +143,10 @@ export default defineConfig({
                     password: bcrypt.hashSync(crypto.randomUUID()),
                     role: "user",
                 });
-            } catch (error) {
+            }
+
+            catch (error) {
+
                 //  -----  si el alta falla, revisar si fue una carrera  -----
                 //  -----  avisar del fallo de alta  -----
                 console.error("Google signIn: user insert failed", error);

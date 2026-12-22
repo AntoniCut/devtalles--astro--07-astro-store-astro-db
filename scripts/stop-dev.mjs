@@ -75,12 +75,16 @@ if (devPids.length === 0) {
 for (const pid of devPids) {
     //  -----  intentar cerrar el proceso  -----
     try {
+
         //  -----  enviar la señal de cierre  -----
         process.kill(pid, "SIGTERM");
 
         //  -----  confirmar el cierre  -----
         console.log(`Stopped Astro dev process ${pid}.`);
-    } catch {
+    }
+
+    catch {
+
         //  -----  si el proceso ya no existe, seguir  -----
         //  -----  avisar que ese proceso ya no estaba  -----
         console.log(`Astro dev process ${pid} was already gone.`);

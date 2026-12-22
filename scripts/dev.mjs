@@ -118,6 +118,7 @@ const waitForServer = async (url, attempts, delay) => {
     for (let attempt = 1; attempt <= attempts; attempt++) {
         //  -----  intentar una petición al servidor  -----
         try {
+
             /** - `respuesta del servidor` */
             const response = await fetch(url, {
                 signal: AbortSignal.timeout(1000),
@@ -125,7 +126,10 @@ const waitForServer = async (url, attempts, delay) => {
 
             //  -----  si hay respuesta, el servidor está arriba  -----
             if (response.status > 0) return true;
-        } catch {
+        }
+
+        catch {
+
             //  -----  si todavía no responde, esperar  -----
 
             //  -----  dejar pasar este intento  -----

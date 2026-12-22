@@ -148,6 +148,7 @@ export const createUpdateProduct = defineAction({
 
         //  -----  intentar subir las imágenes y grabar la fila  -----
         try {
+
             /** - `urls seguras de las imágenes ya subidas` */
             const secureUrls: string[] = [];
 
@@ -217,7 +218,10 @@ export const createUpdateProduct = defineAction({
 
             //  -----  grabar producto e imágenes en una sola transacción  -----
             await db.batch([queries[0], ...queries.slice(1)]);
-        } catch (error) {
+        }
+
+        catch (error) {
+
             //  -----  si la subida o la base fallan, devolver el error  -----
             /** - `mensaje que verá el formulario` */
             const message =

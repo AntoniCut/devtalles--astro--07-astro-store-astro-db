@@ -45,9 +45,13 @@ export const loadProductsFromCart = defineAction({
 
         //  -----  deserializar la cookie sin romper el action si está corrupta  -----
         try {
+
             //  -----  convertir el texto de la cookie en productos  -----
             cart = rawCart ? JSON.parse(rawCart) : [];
-        } catch {
+        }
+
+        catch {
+
             //  -----  tratar una cookie corrupta como carrito vacío  -----
             cart = [];
         }

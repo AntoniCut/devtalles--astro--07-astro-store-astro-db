@@ -81,6 +81,7 @@ export const registerUser = defineAction({
 
         //  -----  intentar guardar el usuario nuevo  -----
         try {
+
             //  -----  insertar el usuario con el rol de sistema  -----
             await db.insert(User).values({
                 id,
@@ -90,9 +91,13 @@ export const registerUser = defineAction({
                 createdAt: new Date(),
                 role: "user",
             });
-        } catch {
+        }
+
+        catch {
+
             //  -----  buscar si otra petición ya creó ese correo  -----
             try {
+
                 /** - `usuario creado por una petición concurrente` */
                 const [created] = await db
                     .select()
@@ -107,7 +112,10 @@ export const registerUser = defineAction({
                         message: "Correo electronico ya esta en uso",
                     });
                 }
-            } catch (error) {
+            }
+
+            catch (error) {
+
                 //  -----  si la lectura también falla, seguir con el error genérico  -----
                 //  -----  dejar pasar el conflicto ya detectado  -----
                 if (error instanceof ActionError) {

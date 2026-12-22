@@ -2054,6 +2054,134 @@ function fixLeadingBlankInFunctions(source) {
 }
 
 /**
+ * ---------------------------------------------
+ * -----  `fixTryCatchSpacing(content)`  -----
+ * ---------------------------------------------
+ * Deja una línea en blanco debajo de las etiquetas try, catch y finally, y otra entre el cierre del bloque y su etiqueta.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con los saltos de try, catch y finally.
+ */
+function fixTryCatchSpacing(content) {
+    /** @type {string[]} - `líneas del archivo` */
+    const lines = content.split("\n");
+
+    //  -----  separar la llave de cierre de la etiqueta pegada a ella  -----
+    for (
+        /** @type {number} */ let index = lines.length - 1;
+        index >= 0;
+        index -= 1
+    ) {
+        /** @type {RegExpMatchArray | null} - `llave y etiqueta en la misma línea` */
+        const joined = lines[index].match(
+            /^(\s*)\}\s*((?:catch|finally)\b[\s\S]*)$/,
+        );
+
+        //  -----  la línea no pega el cierre con catch ni con finally  -----
+        if (!joined) {
+            continue;
+        }
+
+        //  -----  partir la línea en dos, con la misma sangría  -----
+        lines.splice(index, 1, `${joined[1]}}`, `${joined[1]}${joined[2]}`);
+    }
+
+    /** @type {number[]} - `posiciones donde insertar el salto debajo de la etiqueta` */
+    const afterTagInserts = [];
+
+    //  -----  buscar las etiquetas try, catch y finally que abren bloque  -----
+    for (
+        /** @type {number} */ let index = 0;
+        index < lines.length;
+        index += 1
+    ) {
+        /** @type {string} - `línea sin sangría` */
+        const trimmed = lines[index].trim();
+
+        //  -----  solo interesan las etiquetas que abren un bloque  -----
+        if (
+            !/^(?:try|catch|finally)\b/.test(trimmed) ||
+            !trimmed.endsWith("{")
+        ) {
+            continue;
+        }
+
+        /** @type {string | undefined} - `línea siguiente a la etiqueta` */
+        const nextLine = lines[index + 1];
+
+        //  -----  sin línea siguiente o bloque vacío: no hay nada que separar  -----
+        if (nextLine === undefined || nextLine.trim() === "}") {
+            continue;
+        }
+
+        //  -----  el salto ya está puesto  -----
+        if (nextLine.trim() === "") {
+            continue;
+        }
+
+        //  -----  anotar la posición del salto  -----
+        afterTagInserts.push(index + 1);
+    }
+
+    //  -----  insertar los saltos desde el final para conservar los índices  -----
+    for (
+        /** @type {number} */ let index = afterTagInserts.length - 1;
+        index >= 0;
+        index -= 1
+    ) {
+        lines.splice(afterTagInserts[index], 0, "");
+    }
+
+    /** @type {number[]} - `posiciones donde separar el cierre del bloque y su etiqueta` */
+    const beforeTagInserts = [];
+
+    //  -----  buscar las etiquetas catch y finally para separarlas de su cierre  -----
+    for (
+        /** @type {number} */ let index = 0;
+        index < lines.length;
+        index += 1
+    ) {
+        /** @type {string} - `línea sin sangría` */
+        const trimmed = lines[index].trim();
+
+        //  -----  solo interesan las etiquetas que abren un bloque  -----
+        if (!/^(?:catch|finally)\b/.test(trimmed) || !trimmed.endsWith("{")) {
+            continue;
+        }
+
+        /** @type {number} - `primera línea del comentario que documenta la etiqueta` */
+        let tagStart = index;
+
+        //  -----  subir por el comentario pegado a la etiqueta  -----
+        while (tagStart > 0 && isCommentLine(lines[tagStart - 1])) {
+            tagStart -= 1;
+        }
+
+        /** @type {string | undefined} - `línea anterior al bloque de la etiqueta` */
+        const aboveLine = lines[tagStart - 1];
+
+        //  -----  el salto solo hace falta si arriba cierra el bloque del try  -----
+        if (aboveLine === undefined || aboveLine.trim() !== "}") {
+            continue;
+        }
+
+        //  -----  anotar la posición del salto  -----
+        beforeTagInserts.push(tagStart);
+    }
+
+    //  -----  insertar los saltos desde el final para conservar los índices  -----
+    for (
+        /** @type {number} */ let index = beforeTagInserts.length - 1;
+        index >= 0;
+        index -= 1
+    ) {
+        lines.splice(beforeTagInserts[index], 0, "");
+    }
+
+    //  -----  devolver el contenido con los saltos aplicados  -----
+    return lines.join("\n");
+}
+
+/**
  * ------------------------------------------------
  * -----  `interfaceBodyOpen(source, start)`  -----
  * ------------------------------------------------
@@ -2917,8 +3045,6 @@ function findAstroRootWrapper(template) {
     return null;
 }
 
-
-
 /**
  * ------------------------------------------------
  * -----  `fixAstroDivOpeningBlank(content)`  -----
@@ -2928,7 +3054,6 @@ function findAstroRootWrapper(template) {
  * @returns {string} - Contenido con el salto debajo de cada div y cada form.
  */
 function fixAstroDivOpeningBlank(content) {
-
     /** @type {RegExpMatchArray | null} - `frontmatter del archivo astro` */
     const frontmatterMatch = content.match(/^---\n[\s\S]*?\n---\n/);
 
@@ -2949,7 +3074,6 @@ function fixAstroDivOpeningBlank(content) {
 
     //  -----  recorrer las etiquetas de la plantilla  -----
     while (index < template.length) {
-
         /** @type {number} - `próximo menor que` */
         const next = template.indexOf("<", index);
 
@@ -2961,7 +3085,6 @@ function fixAstroDivOpeningBlank(content) {
 
         //  -----  saltar un comentario html  -----
         if (template.startsWith("<!--", next)) {
-
             /** @type {number} - `fin del comentario` */
             const commentEnd = template.indexOf("-->", next + 4);
 
@@ -3007,7 +3130,6 @@ function fixAstroDivOpeningBlank(content) {
 
         //  -----  script y style no son divs de la plantilla  -----
         if (tagName === "script" || tagName === "style") {
-
             //  -----  una etiqueta vacía se salta entera  -----
             if (opened.selfClosing) {
                 //  -----  continuar después de la etiqueta  -----
@@ -3042,7 +3164,6 @@ function fixAstroDivOpeningBlank(content) {
 
         //  -----  anotar el div o el form que envuelve varias líneas  -----
         if (blockTags.has(tagName.toLowerCase()) && !opened.selfClosing) {
-
             /** @type {number | null} - `cierre del div o del form` */
             const closeAt = findClosingTag(template, tagName, opened.end + 1);
 
@@ -3080,9 +3201,11 @@ function fixAstroDivOpeningBlank(content) {
 
     //  -----  dejar un salto debajo de cada apertura  -----
     for (const /** @type {number} */ openLine of fromBottom) {
-
         //  -----  quitar los saltos que ya había debajo de la apertura  -----
-        while (openLine + 1 < lines.length && lines[openLine + 1].trim() === "") {
+        while (
+            openLine + 1 < lines.length &&
+            lines[openLine + 1].trim() === ""
+        ) {
             //  -----  descartar el salto previo  -----
             lines.splice(openLine + 1, 1);
         }
@@ -3227,6 +3350,9 @@ function applyProjectStyle(content, filePath) {
 
     //  -----  pegar el comentario descriptivo a la instrucción  -----
     formatted = fixBlankAfterDescriptionComment(formatted);
+
+    //  -----  dejar el salto debajo de try, catch y finally, y antes de sus etiquetas  -----
+    formatted = fixTryCatchSpacing(formatted);
 
     //  -----  agrupar los imports de cada script de astro  -----
     if (filePath.endsWith(".astro")) {
