@@ -732,10 +732,140 @@ const useSwiperSlideshow: boolean = false;
 
     };
 
+    /*
+     *  -------------------------
+     *  -----  Drag & Drop  -----
+     *  -------------------------
+     */
+
+    /** - `true cuando body ya bloquea el drag por defecto del navegador` */
+    let bodyDragDefaultsBlocked = false;
+
+    /**
+     * ------------------------------------
+     * -----  `prepareDragAndDrop()`  -----
+     * ------------------------------------
+     * - Bloquea el drag por defecto y resalta la zona al arrastrar archivos.
+     */
+    const prepareDragAndDrop = (): void => {
+
+        /*
+         *  ---------------------------------
+         *  -----  Referencias al HTML  -----
+         *  ---------------------------------
+         */
+
+        /** - `párrafo que muestra la cantidad de archivos seleccionados` */
+        const $lblSelectedFiles = document.querySelector<HTMLParagraphElement>(
+            "#lbl-selected-files",
+        );
+
+        /** - `zona donde se arrastran y sueltan los archivos` */
+        const $dropZone =
+            document.querySelector<HTMLLabelElement>("#drop-zone");
+
+        /** - `input de archivos de la zona de carga` */
+        const $fileInput =
+            document.querySelector<HTMLInputElement>("#file-upload");
+
+        //  -----  si esta vista no tiene zona de drop, salir  -----
+        if (!$dropZone || !$lblSelectedFiles || !$fileInput)
+            //  -----  salir  -----
+            return;
+
+        /**
+         * ---------------------------------
+         * -----  `preventDefaults(e)`  -----
+         * ---------------------------------
+         * - Evita que el navegador abra el archivo al soltarlo.
+         */
+        const preventDefaults = (e: DragEvent): void => {
+
+            //  -----  cancelar la acción por defecto del navegador  -----
+            e.preventDefault();
+
+            //  -----  frenar la propagación del evento  -----
+            e.stopPropagation();
+
+        };
+
+        /**
+         * ---------------------------
+         * -----  `highlight(e)`  -----
+         * ---------------------------
+         * - Resalta la zona de drop mientras se arrastra un archivo.
+         */
+        const highlight = (_e: DragEvent): void => {
+
+            //  -----  borde y fondo azules al arrastrar  -----
+            $dropZone.classList.add("border-blue-500", "bg-blue-50");
+
+        };
+
+        /**
+         * -----------------------------
+         * -----  `unHighlight(e)`  -----
+         * -----------------------------
+         * - Quita el resaltado cuando el archivo sale o se suelta.
+         */
+        const unHighlight = (_e: DragEvent): void => {
+
+            //  -----  quitar el borde y el fondo azules  -----
+            $dropZone.classList.remove("border-blue-500", "bg-blue-50");
+
+        };
+
+        //  -----  bloquear el comportamiento por defecto en la zona  -----
+        (["dragenter", "dragover", "dragleave", "drop"] as const).forEach(
+            (eventName) => {
+
+                //  -----  prevenir en la zona de drop  -----
+                $dropZone.addEventListener(eventName, preventDefaults);
+
+            },
+        );
+
+        //  -----  bloquear el comportamiento por defecto en el body una sola vez  -----
+        if (!bodyDragDefaultsBlocked) {
+            //  -----  recorrer los mismos eventos en el body  -----
+            (["dragenter", "dragover", "dragleave", "drop"] as const).forEach(
+                (eventName) => {
+
+                    //  -----  prevenir en el documento  -----
+                    document.body.addEventListener(eventName, preventDefaults);
+
+                },
+            );
+
+            //  -----  marcar que el body ya está protegido  -----
+            bodyDragDefaultsBlocked = true;
+        }
+
+        //  -----  resaltar al entrar o pasar por la zona  -----
+        (["dragenter", "dragover"] as const).forEach((eventName) => {
+
+            //  -----  escuchar el evento de resaltado  -----
+            $dropZone.addEventListener(eventName, highlight);
+
+        });
+
+        //  -----  quitar el resaltado al salir o soltar  -----
+        (["dragleave", "drop"] as const).forEach((eventName) => {
+
+            //  -----  escuchar el evento de quitar resaltado  -----
+            $dropZone.addEventListener(eventName, unHighlight);
+
+        });
+
+    };
+
     //  -----  preparar el formulario en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareProductForm);
 
     //  -----  preparar el borrado de imágenes en cada carga del router  -----
     document.addEventListener("astro:page-load", prepareDeleteImages);
+
+    //  -----  preparar el drag and drop en cada carga del router  -----
+    document.addEventListener("astro:page-load", prepareDragAndDrop);
 
 </script>

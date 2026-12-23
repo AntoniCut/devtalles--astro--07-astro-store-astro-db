@@ -97,9 +97,9 @@ export class ImageUpload {
             return true;
         }
 
-        //  -----  si falló la eliminación, avisar y devolver false  -----
         catch (error) {
 
+            //  -----  si falló la eliminación, avisar y devolver false  -----
             //  -----  si cloudinary falla, avisar y devolver false  -----
             //log  -----  registrar el error de la eliminación  -----
             log.error("error al eliminar imagen => ", error);
