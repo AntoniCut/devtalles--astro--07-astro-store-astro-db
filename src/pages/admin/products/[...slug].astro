@@ -290,6 +290,7 @@ const useSwiperSlideshow: boolean = false;
                             type="file"
                             accept="image/*"
                             multiple
+                            class="hidden"
                         />
                     </label>
                 </div>
@@ -745,7 +746,7 @@ const useSwiperSlideshow: boolean = false;
      * ------------------------------------
      * -----  `prepareDragAndDrop()`  -----
      * ------------------------------------
-     * - Bloquea el drag por defecto y resalta la zona al arrastrar archivos.
+     * - Bloquea el drag por defecto, resalta la zona y carga las imágenes al soltar.
      */
     const prepareDragAndDrop = (): void => {
 
@@ -815,6 +816,66 @@ const useSwiperSlideshow: boolean = false;
 
         };
 
+        /**
+         * ------------------------------------
+         * -----  `createFileList(files)`  -----
+         * ------------------------------------
+         * - Convierte un arreglo de File en un FileList para el input.
+         */
+        const createFileList = (files: File[]): FileList => {
+
+            /** - `contenedor de transferencia para armar el FileList` */
+            const dataTransfer = new DataTransfer();
+
+            //  -----  añadir cada archivo al DataTransfer  -----
+            files.forEach((file) => {
+
+                //  -----  agregar el archivo a la lista  -----
+                dataTransfer.items.add(file);
+
+            });
+
+            //  -----  devolver el FileList listo para el input  -----
+            return dataTransfer.files;
+
+        };
+
+        /**
+         * ---------------------------------
+         * -----  `handleFiles(files)`  -----
+         * ---------------------------------
+         * - Filtra imágenes, las pone en el input y actualiza el texto.
+         */
+        const handleFiles = (files: FileList): void => {
+
+            /** - `archivos cuyo type empieza con image/` */
+            const validFiles = Array.from(files).filter((file) =>
+                file.type.startsWith("image/"),
+            );
+
+            //  -----  si hay imágenes válidas, cargarlas en el input  -----
+            if (validFiles.length > 0) {
+                //  -----  asignar el FileList al input del formulario  -----
+                $fileInput.files = createFileList(validFiles);
+            }
+
+            //  -----  vaciar el párrafo sin innerHTML  -----
+            while ($lblSelectedFiles.firstChild) {
+                //  -----  quitar el primer hijo  -----
+                $lblSelectedFiles.removeChild($lblSelectedFiles.firstChild);
+            }
+
+            /** - `texto en negrita con la cantidad de archivos` */
+            const $strong = document.createElement("strong");
+
+            //  -----  indicar cuántos archivos quedaron seleccionados  -----
+            $strong.textContent = `${validFiles.length} archivos seleccionados`;
+
+            //  -----  montar el texto en el párrafo  -----
+            $lblSelectedFiles.appendChild($strong);
+
+        };
+
         //  -----  bloquear el comportamiento por defecto en la zona  -----
         (["dragenter", "dragover", "dragleave", "drop"] as const).forEach(
             (eventName) => {
@@ -854,6 +915,19 @@ const useSwiperSlideshow: boolean = false;
 
             //  -----  escuchar el evento de quitar resaltado  -----
             $dropZone.addEventListener(eventName, unHighlight);
+
+        });
+
+        //  -----  recibir los archivos al soltarlos en la zona  -----
+        $dropZone.addEventListener("drop", (e) => {
+
+            /** - `archivos del dataTransfer del drop` */
+            const files = e.dataTransfer?.files;
+
+            //  -----  si vienen archivos, validarlos y cargarlos  -----
+            if (files)
+                //  -----  procesar el FileList del drop  -----
+                handleFiles(files);
 
         });
 
