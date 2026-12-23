@@ -38,7 +38,7 @@ const images = productImageRows.map((image) => image.image);
 const sizes = product.sizes.split(",").map((size) => size.trim());
 
 /** - `true usa Swiper (clase 14-13), false usa el carrusel propio` */
-const useSwiperSlideshow: boolean = false;
+const useSwiperSlideshow: boolean = true;
 
 ---
 
@@ -365,6 +365,7 @@ const useSwiperSlideshow: boolean = false;
     import { actions } from "astro:actions";
     import { navigate } from "astro:transitions/client";
     import { createLogger } from "@antonydevtech/dev-logger";
+    import { prepareSwipers } from "@/src/components/products/product-slideshow-swiper";
     import Swal from "sweetalert2";
 
     /** - `logger del mantenimiento de producto` */
@@ -512,6 +513,132 @@ const useSwiperSlideshow: boolean = false;
     };
 
     /**
+     * -----------------------------------------
+     * -----  `removeSlideshowSlideAt()`  -----
+     * -----------------------------------------
+     * - Quita del carrusel el slide del mismo índice que la fila borrada.
+     */
+    const removeSlideshowSlideAt = (slideIndex: number): void => {
+
+        //  -----  índice inválido: no tocar el carrusel  -----
+        if (slideIndex < 0)
+            //  -----  salir  -----
+            return;
+
+        /** - `carrusel nativo de la ficha` */
+        const $slideshow =
+            document.querySelector<HTMLElement>("[data-slideshow]");
+
+        //  -----  actualizar el carrusel nativo si está en la página  -----
+        if ($slideshow) {
+            /** - `pista con las imágenes del carrusel` */
+            const $track = $slideshow.querySelector<HTMLElement>(
+                "[data-slideshow-track]",
+            );
+
+            /** - `slides actuales de la pista` */
+            const $slides = $track?.querySelectorAll(":scope > li");
+
+            //  -----  quitar el slide del mismo índice que la fila  -----
+            $slides?.[slideIndex]?.remove();
+
+            /** - `slides que quedan tras el borrado` */
+            const remaining =
+                $track?.querySelectorAll(":scope > li").length ?? 0;
+
+            //  -----  con una sola imagen, quitar flechas y puntos  -----
+            if (remaining <= 1) {
+                //  -----  quitar flechas  -----
+                $slideshow
+                    .querySelectorAll(".slideshow-arrow")
+                    .forEach(($arrow) => {
+
+                        //  -----  quitar la flecha  -----
+                        $arrow.remove();
+
+                    });
+
+                /** - `lista de puntos del carrusel` */
+                const $dotsList = $slideshow.querySelector(
+                    "ul:not([data-slideshow-track])",
+                );
+
+                //  -----  quitar los puntos si existen  -----
+                $dotsList?.remove();
+            } else {
+                /** - `lista de puntos del carrusel` */
+                const $dotsList = $slideshow.querySelector(
+                    "ul:not([data-slideshow-track])",
+                );
+
+                /** - `ítems de punto alineados con los slides` */
+                const $dotItems = $dotsList?.querySelectorAll(":scope > li");
+
+                //  -----  quitar el punto del mismo índice  -----
+                $dotItems?.[slideIndex]?.remove();
+
+                //  -----  reindexar los puntos que quedan  -----
+                $dotsList
+                    ?.querySelectorAll("[data-slideshow-dot]")
+                    .forEach(($dot, index) => {
+
+                        //  -----  dejar el índice alineado con el slide  -----
+                        $dot.setAttribute("data-slideshow-dot", String(index));
+
+                    });
+            }
+        }
+
+        /** - `carrusel Swiper de la ficha` */
+        const $swiperHost = document.querySelector<HTMLElement>(
+            "[data-product-swiper]",
+        );
+
+        //  -----  actualizar el Swiper si está en la página  -----
+        if ($swiperHost) {
+            /** - `wrapper de slides de Swiper` */
+            const $wrapper = $swiperHost.querySelector(".swiper-wrapper");
+
+            /** - `slides actuales del wrapper` */
+            const $slides = $wrapper?.querySelectorAll(
+                ":scope > .swiper-slide",
+            );
+
+            //  -----  quitar el slide del mismo índice que la fila  -----
+            $slides?.[slideIndex]?.remove();
+
+            /** - `slides que quedan tras el borrado` */
+            const remaining =
+                $wrapper?.querySelectorAll(":scope > .swiper-slide").length ??
+                0;
+
+            //  -----  sin slides, el placeholder lo arma showDefaultSlideshowImage  -----
+            if (remaining === 0)
+                //  -----  salir del bloque Swiper  -----
+                return;
+
+            //  -----  con una sola imagen, quitar controles de navegación  -----
+            if (remaining === 1) {
+                //  -----  quitar flechas y puntos de Swiper  -----
+                $swiperHost
+                    .querySelectorAll(
+                        ".swiper-button-prev, .swiper-button-next, .swiper-pagination",
+                    )
+                    .forEach(($control) => {
+
+                        //  -----  quitar el control  -----
+                        $control.remove();
+
+                    });
+            }
+
+            //  -----  reiniciar Swiper con los slides que quedan  -----
+            prepareSwipers();
+        }
+
+    };
+
+    /**
      * --------------------------------------------
      * -----  `showDefaultSlideshowImage()`  -----
      * --------------------------------------------
@@ -638,6 +765,9 @@ const useSwiperSlideshow: boolean = false;
                         $control.remove();
 
                     });
+
+                //  -----  reiniciar Swiper con el placeholder  -----
+                prepareSwipers();
             }
         }
 
@@ -705,8 +835,16 @@ const useSwiperSlideshow: boolean = false;
                 /** - `fila de la tabla con el mismo id` */
                 const $tr = document.getElementById(id);
 
+                /** - `índice de la fila entre las imágenes del producto` */
+                const slideIndex = $tr?.parentElement
+                    ? Array.from($tr.parentElement.children).indexOf($tr)
+                    : -1;
+
                 //  -----  quitar la fila del DOM si sigue en la página  -----
                 $tr?.remove();
+
+                //  -----  quitar el mismo slide del carrusel  -----
+                removeSlideshowSlideAt(slideIndex);
 
                 //  -----  si no quedan filas, mostrar la imagen por defecto  -----
                 if (
