@@ -38,7 +38,7 @@ const images = productImageRows.map((image) => image.image);
 const sizes = product.sizes.split(",").map((size) => size.trim());
 
 /** - `true usa Swiper (clase 14-13), false usa el carrusel propio` */
-const useSwiperSlideshow: boolean = true;
+const useSwiperSlideshow: boolean = false;
 
 ---
 
@@ -596,6 +596,26 @@ const useSwiperSlideshow: boolean = true;
 
         //  -----  actualizar el Swiper si está en la página  -----
         if ($swiperHost) {
+            /** - `pista .swiper que guarda la instancia` */
+            const $root = $swiperHost.querySelector<HTMLElement>(".swiper");
+
+            /** - `instancia activa de Swiper, si la hay` */
+            const existing = (
+                $root as
+                    | (HTMLElement & {
+                          swiper?: {
+                              destroy: (
+                                  deleteInstance?: boolean,
+                                  cleanStyles?: boolean,
+                              ) => void;
+                          };
+                      })
+                    | null
+            )?.swiper;
+
+            //  -----  soltar el DOM antes de mutar slides (si no, el 2º borrado revienta)  -----
+            existing?.destroy(true, true);
+
             /** - `wrapper de slides de Swiper` */
             const $wrapper = $swiperHost.querySelector(".swiper-wrapper");
 
@@ -614,7 +634,7 @@ const useSwiperSlideshow: boolean = true;
 
             //  -----  sin slides, el placeholder lo arma showDefaultSlideshowImage  -----
             if (remaining === 0)
-                //  -----  salir del bloque Swiper  -----
+                //  -----  salir  -----
                 return;
 
             //  -----  con una sola imagen, quitar controles de navegación  -----
@@ -719,6 +739,26 @@ const useSwiperSlideshow: boolean = true;
 
         //  -----  actualizar el Swiper si está en la página  -----
         if ($swiper) {
+            /** - `pista .swiper que guarda la instancia` */
+            const $root = $swiper.querySelector<HTMLElement>(".swiper");
+
+            /** - `instancia activa de Swiper, si la hay` */
+            const existing = (
+                $root as
+                    | (HTMLElement & {
+                          swiper?: {
+                              destroy: (
+                                  deleteInstance?: boolean,
+                                  cleanStyles?: boolean,
+                              ) => void;
+                          };
+                      })
+                    | null
+            )?.swiper;
+
+            //  -----  soltar el DOM antes de reemplazar los slides  -----
+            existing?.destroy(true, true);
+
             /** - `wrapper de slides de Swiper` */
             const $wrapper = $swiper.querySelector(".swiper-wrapper");
 
@@ -843,15 +883,30 @@ const useSwiperSlideshow: boolean = true;
                 //  -----  quitar la fila del DOM si sigue en la página  -----
                 $tr?.remove();
 
-                //  -----  quitar el mismo slide del carrusel  -----
-                removeSlideshowSlideAt(slideIndex);
+                //  -----  actualizar el carrusel sin frenar el SweetAlert si falla  -----
+                try {
 
-                //  -----  si no quedan filas, mostrar la imagen por defecto  -----
-                if (
-                    document.querySelectorAll(".btn-delete-image").length === 0
-                ) {
-                    //  -----  dejar el placeholder en el carrusel  -----
-                    showDefaultSlideshowImage();
+                    //  -----  quitar el mismo slide del carrusel  -----
+                    removeSlideshowSlideAt(slideIndex);
+
+                    //  -----  si no quedan filas, mostrar la imagen por defecto  -----
+                    if (
+                        document.querySelectorAll(".btn-delete-image")
+                            .length === 0
+                    ) {
+                        //  -----  dejar el placeholder en el carrusel  -----
+                        showDefaultSlideshowImage();
+                    }
+                }
+
+                catch (slideshowError) {
+
+                    //log  -----  registrar el fallo del carrusel  -----
+                    log.error(
+                        "error al actualizar el slideshow => ",
+                        slideshowError,
+                    );
+                    //log  -----------------------------------------
                 }
 
                 //log  -----  registrar el borrado en el cliente  -----

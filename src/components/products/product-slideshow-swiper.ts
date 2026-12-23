@@ -6,6 +6,7 @@
 
 import Swiper from "swiper";
 import { Navigation, Pagination } from "swiper/modules";
+import type { SwiperOptions } from "swiper/types";
 
 
 /**
@@ -50,24 +51,41 @@ export const prepareSwipers = (): void => {
         /** - `flecha de la imagen siguiente` */
         const next = host.querySelector<HTMLElement>(".swiper-button-next");
 
-        //  -----  crear el carrusel de esta galería  -----
-        new Swiper(root, {
+        /** - `módulos solo si existen sus nodos en el DOM` */
+        const modules: NonNullable<SwiperOptions["modules"]> = [];
+
+        /** - `opciones del carrusel de esta galería` */
+        const options: SwiperOptions = {
             slidesPerView: 1,
-            modules: [Navigation, Pagination],
-            pagination: pagination
-                ? {
-                      el: pagination,
-                      clickable: true,
-                  }
-                : undefined,
-            navigation:
-                prev && next
-                    ? {
-                          prevEl: prev,
-                          nextEl: next,
-                      }
-                    : undefined,
-        });
+            modules,
+        };
+
+        //  -----  con puntos en el DOM, activar paginación  -----
+        if (pagination) {
+            //  -----  registrar el módulo de puntos  -----
+            modules.push(Pagination);
+
+            //  -----  enlazar el contenedor de puntos  -----
+            options.pagination = {
+                el: pagination,
+                clickable: true,
+            };
+        }
+
+        //  -----  con ambas flechas en el DOM, activar navegación  -----
+        if (prev && next) {
+            //  -----  registrar el módulo de flechas  -----
+            modules.push(Navigation);
+
+            //  -----  enlazar las flechas  -----
+            options.navigation = {
+                prevEl: prev,
+                nextEl: next,
+            };
+        }
+
+        //  -----  crear el carrusel de esta galería  -----
+        new Swiper(root, options);
 
     });
 
