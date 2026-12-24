@@ -110,6 +110,19 @@ const products = cart.map((item) => {
 El mismo producto puede estar tres veces en el carrito (tallas distintas) y en la base de datos hay
 **una** fila; iterar `dbProducts` colapsaría esos ítems y perdería la talla.
 
+## Turso (remoto, clase 16-17)
+
+Astro recomienda hospedar Astro DB en [Turso](https://turso.tech/). En este proyecto:
+
+1. CLI: `turso db create astro-store`
+2. URL: `turso db show astro-store --url` → `ASTRO_DB_REMOTE_URL`
+3. Token: `turso db tokens create astro-store` → `ASTRO_DB_APP_TOKEN`
+4. Esquema: `pnpm astro db push --remote`
+
+Las variables van en `.env` **sin** prefijo `PUBLIC_`. El desarrollo local sigue usando SQLite emulado; Turso entra con `--remote` (push, build, seed remoto en 16-18).
+
+Panel: [astro-store en Turso](https://app.turso.tech/antonicut/databases/astro-store).
+
 ## Notas
 
 - Las contraseñas **nunca** deben salir de la capa de persistencia hacia la sesión: `auth.config.ts` hace `const { password: _password, ...rest } = user` antes de devolver el usuario a Auth.js.
