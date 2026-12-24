@@ -123,6 +123,18 @@ Las variables van en `.env` **sin** prefijo `PUBLIC_`. El desarrollo local sigue
 
 Panel: [astro-store en Turso](https://app.turso.tech/antonicut/databases/astro-store).
 
+## Dump inicial (clase 16-18)
+
+El dump del curso vive en `db/export.sql`. En la exportación original `User` iba antes que `Role` y fallaba el FK; el archivo del repo ya tiene **Role → User → Product → ProductImage**.
+
+Carga (desde la raíz del proyecto, una sola vez):
+
+```bash
+turso db shell astro-store < db/export.sql
+```
+
+Equivalente al `.read export.sql` del shell interactivo de la clase. Conteos esperados: 2 roles, 2 usuarios, 52 productos, 104 imágenes. No uses el seed de Astro en cada deploy remoto: pisaría o chocaría con datos ya cargados.
+
 ## Notas
 
 - Las contraseñas **nunca** deben salir de la capa de persistencia hacia la sesión: `auth.config.ts` hace `const { password: _password, ...rest } = user` antes de devolver el usuario a Auth.js.

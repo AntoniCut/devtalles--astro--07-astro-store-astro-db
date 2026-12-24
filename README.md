@@ -1,6 +1,6 @@
 # Astro Store
 
-Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto, carrito con cookies y mantenimiento de productos (imágenes en Cloudinary, borrado y drag & drop). Sigue el curso de Astro de DevTalles: las secciones 14 y 15 están completas; la sección 16 llega hasta la clase 16-17 (Turso aprovisionada).
+Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto, carrito con cookies y mantenimiento de productos (imágenes en Cloudinary, borrado y drag & drop). Sigue el curso de Astro de DevTalles: las secciones 14 y 15 están completas; la sección 16 llega hasta la clase 16-18 (Turso con datos).
 
 ## Arranque
 
@@ -39,13 +39,14 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `node --test tests/cart-cookies.test.ts` | Pruebas del adaptador del carrito con cookies |
 | `pnpm build` | Build de producción. Sin `--remote` o `ASTRO_DATABASE_FILE` Astro DB lo rechaza |
 | `pnpm astro db push --remote` | Empuja el esquema de `db/config.ts` a la base Turso |
+| `turso db shell astro-store < db/export.sql` | Carga el dump de la clase 16-18 (una sola vez) |
 | `pnpm preview` | Sirve el build |
 
 ## Estado
 
 | Pieza | Qué hace ahora |
 | ----- | -------------- |
-| Base | Astro DB con `Role`, `User`, `Product` y `ProductImage` en `db/config.ts`. El seed local inserta los roles, dos usuarios con contraseña hasheada y el catálogo con sus imágenes en un `db.batch`. Remoto: Turso `astro-store` con esquema empujado (`ASTRO_DB_REMOTE_URL` / `ASTRO_DB_APP_TOKEN`); el seed remoto es la clase 16-18. |
+| Base | Astro DB con `Role`, `User`, `Product` y `ProductImage` en `db/config.ts`. El seed local inserta los roles, dos usuarios con contraseña hasheada y el catálogo con sus imágenes en un `db.batch`. Remoto: Turso `astro-store` con esquema (`ASTRO_DB_REMOTE_URL` / `ASTRO_DB_APP_TOKEN`) y dump `db/export.sql` (roles, usuarios, productos e imágenes); no se reseedea en cada deploy. |
 | Auth.js | `auth.config.ts` con Google y credenciales. Las credenciales buscan el usuario por correo y comparan el hash con bcrypt. El callback `signIn` da de alta al usuario de Google con rol `user` y rechaza el correo sin verificar. `jwt` y `session` publican id y rol. |
 | Middleware | Lee la sesión con `getSession` y publica `locals.isLoggedIn`, `locals.isAdmin` y `locals.user`. Saca de `/dashboard*` a quien no es admin, y de `/login` y `/register` a quien ya inició sesión. |
 | Acciones | `loginUser`, `logout`, `registerUser`, `getProductsByPage`, `getProductBySlug`, `createUpdateProduct`, `deleteProductImage` y `loadProductsFromCart`, registradas en `src/actions/index.ts`. |
@@ -60,7 +61,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 
 | Ruta | Contenido |
 | ---- | --------- |
-| `db/` | Esquema (`config.ts`) y seed (`seed.ts`, `seed-data.ts`) |
+| `db/` | Esquema (`config.ts`), seed local (`seed.ts`, `seed-data.ts`) y dump Turso (`export.sql`) |
 | `src/actions/` | Server actions de autenticación, productos y carrito |
 | `src/components/` | `shared/` (Navbar, Logo), `products/` (listado, tarjeta, paginación, carruseles) y `cart/` (CartCounter) |
 | `src/store/` | Nanostore `itemsInCart`, importado desde `@/src/store/cart.store` |
@@ -78,10 +79,9 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 - Un error del action en `/cart` redirige a `/` y deja la causa en `pnpm logs` (útil si la cookie quedó con ids viejos tras un reseed).
 - Cada `pnpm dev` recrea y reseedea la DB local; los ids cambian y una cookie de carrito anterior apunta a productos que ya no existen.
 - `pnpm build` sin `--remote` falla a menos que exista `ASTRO_DATABASE_FILE`; con Turso usar `astro build --remote`.
-- La base Turso `astro-store` tiene el esquema pero todavía no los datos del seed (clase 16-18).
 - Al borrar imágenes en admin, el carrusel puede seguir mostrando las viejas hasta quitar la última o recargar; sin filas queda `no-image.png`.
 - Las imágenes del seed en `/products/...` no se borran del disco al eliminar la fila; Cloudinary sí se limpia cuando la URL incluye `http`.
 
 ## Siguiente paso
 
-Clase 16-18: llenar la base de datos en Turso.
+Clase 16-19: desplegar a Netlify.
