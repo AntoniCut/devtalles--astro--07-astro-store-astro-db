@@ -29,6 +29,11 @@ const localUrl = "http://localhost:4321/";
 const followLogs =
     process.argv.includes("--logs") || process.argv.includes("-f");
 
+/** - `true si el servidor usa Astro DB remoto (Turso)` */
+const useRemoteDb = process.argv.includes("--remote");
+
+
+
 /**
  * ---------------------------------------
  * -----  `isAstroDevCommand(line)`  -----
@@ -182,8 +187,13 @@ mkdirSync(generatedDir, { recursive: true });
 /** - `descriptor del archivo de log` */
 const logFd = openSync(logFile, "w");
 
+/** - `argumentos de astro: dev, --remote opcional y --open` */
+const astroArgs = useRemoteDb
+    ? ["dev", "--remote", "--open"]
+    : ["dev", "--open"];
+
 //  -----  arrancar el servidor desprendido del terminal  -----
-const child = spawn(astroBin, ["dev", "--open"], {
+const child = spawn(astroBin, astroArgs, {
     cwd: projectRoot,
     detached: true,
     stdio: ["ignore", logFd, logFd],
@@ -193,7 +203,11 @@ const child = spawn(astroBin, ["dev", "--open"], {
 child.unref();
 
 //  -----  avisar que el servidor arrancó  -----
-console.log(`Astro dev started (pid ${child.pid}).`);
+console.log(
+    useRemoteDb
+        ? `Astro dev started with Turso --remote (pid ${child.pid}).`
+        : `Astro dev started (pid ${child.pid}).`,
+);
 
 /** - `true si el servidor ya responde` */
 const ready = await waitForServer(localUrl, 30, 1000);
