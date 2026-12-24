@@ -10,7 +10,7 @@
     "dev:remote": "node scripts/dev.mjs --remote",
     "logs": "tail -n 30 -f .astro/dev.log",
     "stop": "node scripts/stop-dev.mjs",
-    "build": "astro build",
+    "build": "astro build --remote",
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write \"**/*.{js,ts,tsx,astro,mjs}\" && node scripts/post-prettier-style.mjs"

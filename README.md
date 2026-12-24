@@ -38,7 +38,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `pnpm stop` | Detiene el servidor en segundo plano |
 | `pnpm format` | Prettier y después `scripts/post-prettier-style.mjs` (indentación y líneas en blanco) |
 | `node --test tests/cart-cookies.test.ts` | Pruebas del adaptador del carrito con cookies |
-| `pnpm build` | Build de producción. Sin `--remote` o `ASTRO_DATABASE_FILE` Astro DB lo rechaza |
+| `pnpm build` | Build de producción contra Turso (`astro build --remote`; requiere `ASTRO_DB_*`) |
 | `pnpm astro db push --remote` | Empuja el esquema de `db/config.ts` a la base Turso |
 | `turso db shell astro-store < db/export.sql` | Carga el dump de la clase 16-18 (una sola vez) |
 | `pnpm preview` | Sirve el build |
@@ -79,7 +79,6 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 - En `/cart` el botón "PAGAR" todavía no hace nada.
 - Un error del action en `/cart` redirige a `/` y deja la causa en `pnpm logs` (útil si la cookie quedó con ids viejos tras un reseed).
 - Cada `pnpm dev` recrea y reseedea la DB local; los ids cambian y una cookie de carrito anterior apunta a productos que ya no existen.
-- `pnpm build` sin `--remote` falla a menos que exista `ASTRO_DATABASE_FILE`; con Turso usar `astro build --remote`.
 - Al borrar imágenes en admin, el carrusel puede seguir mostrando las viejas hasta quitar la última o recargar; sin filas queda `no-image.png`.
 - Las imágenes del seed en `/products/...` no se borran del disco al eliminar la fila; Cloudinary sí se limpia cuando la URL incluye `http`.
 
