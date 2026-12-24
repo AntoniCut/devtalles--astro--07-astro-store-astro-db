@@ -35,10 +35,10 @@ const sizes = product.sizes.split(",").map((size) => size.trim());
 /** - `primera imagen del producto o el placeholder` */
 const cover = images[0]?.image ?? "no-image.png";
 
-/** - `ruta pública de la imagen principal` */
+/** - `url absoluta de la imagen principal para SEO (clase 16-20)` */
 const coverPath = cover.startsWith("http")
     ? cover
-    : `${import.meta.env.PUBLIC_APP_URL}/images/products/${cover}`;
+    : `${import.meta.env.PUBLIC_URL}/images/products/${cover}`;
 
 /** - `hay unidades disponibles` */
 const inStock = product.stock > 0;

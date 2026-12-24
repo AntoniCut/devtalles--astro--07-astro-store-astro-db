@@ -1,6 +1,6 @@
 # Astro Store
 
-Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto, carrito con cookies y mantenimiento de productos (imágenes en Cloudinary, borrado y drag & drop). Sigue el curso de Astro de DevTalles: las secciones 14 y 15 están completas; la sección 16 llega hasta la clase 16-18 (Turso con datos).
+Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autenticación con Auth.js, catálogo paginado, ficha de producto, carrito con cookies y mantenimiento de productos (imágenes en Cloudinary, borrado y drag & drop). Sigue el curso de Astro de DevTalles: las secciones 14 y 15 están completas; la sección 16 llega hasta la clase 16-20 (meta tags SEO).
 
 ## Arranque
 
@@ -17,8 +17,7 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | `AUTH_TRUST_HOST` | Confía en el host de la request | `auth-astro` |
 | `GOOGLE_CLIENT_ID` | Cliente OAuth de Google | `auth.config.ts` |
 | `GOOGLE_CLIENT_SECRET` | Secreto OAuth de Google | `auth.config.ts` |
-| `PUBLIC_URL` | Prefijo de los enlaces internos, del favicon y de las imágenes del catálogo | `Navbar`, `Logo`, `CartCounter`, `ProductCard`, `ProductPagination`, layouts |
-| `PUBLIC_APP_URL` | URL absoluta de la imagen principal de la ficha | `src/pages/products/[...slug].astro` |
+| `PUBLIC_URL` | Prefijo de enlaces internos, favicon, imágenes del catálogo y URLs absolutas de Open Graph | `Navbar`, `Logo`, `ProductCard`, layouts, ficha de producto |
 | `CLOUDINARY_CLOUD_NAME` | Nombre de la nube de Cloudinary | `src/utils/image-upload.ts` |
 | `CLOUDINARY_API_KEY` | Llave pública de la cuenta de Cloudinary | `src/utils/image-upload.ts` |
 | `CLOUDINARY_API_SECRET` | Secreto de la cuenta de Cloudinary; solo se lee en el servidor | `src/utils/image-upload.ts` |
@@ -53,7 +52,8 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 | Acciones | `loginUser`, `logout`, `registerUser`, `getProductsByPage`, `getProductBySlug`, `createUpdateProduct`, `deleteProductImage` y `loadProductsFromCart`, registradas en `src/actions/index.ts`. |
 | Catálogo | `/` pide la página con `Astro.callAction(actions.getProductsByPage)`. Una página negativa o ilegible vuelve a `/?page=1`; una página sin productos redirige a la última. `ProductList` (React, `client:visible`) pinta la grilla. |
 | Paginación | `getProductsByPage` valida la entrada con Zod, cuenta los productos y trae hasta dos imágenes por fila con SQL crudo. `ProductPagination` está fija abajo, llama a la action y publica el evento `catalog-page` que escucha `ProductList`, sin navegación completa. |
-| Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. |
+| Ficha de producto | `/products/[...slug]` carga el producto con `getProductBySlug` y muestra tallas, cantidad y carrusel (`ProductSlideshowSwiper`, con `ProductSlideshow` como alternativa). Si falta la talla, avisa con SweetAlert2. Pasa `title`, `description` e imagen absoluta a `Layout` para Open Graph / Twitter (clase 16-20). |
+| SEO | `Layout.astro` declara meta `title`/`description`, Open Graph y Twitter; defaults: descripción «Mi tienda» e imagen del owl con `PUBLIC_URL`. |
 | Mantenimiento | `/admin/products/[...slug]` edita o crea un producto (el slug `new` abre la ficha vacía). El formulario arma las tallas y llama a `createUpdateProduct`; con imágenes, la acción las sube en paralelo con `ImageUpload` y graba producto e imágenes en un solo `db.batch`. El borrado llama a `deleteProductImage` (Cloudinary si la URL es `http`) y quita la fila del DOM; si no quedan imágenes, muestra `no-image.png`. La zona de carga acepta drag & drop: filtra `image/*`, arma un `FileList` con `DataTransfer` y lo pone en el input oculto. |
 | Carrito | `CartCookiesClient` lee, agrega y elimina productos serializados en la cookie `cart`; distingue un mismo producto por talla. "Añadir al carrito" valida la talla, graba en la cookie, actualiza el nanostore `itemsInCart` y navega a `/cart` con `navigate()`. `/cart` llama a `loadProductsFromCart`, pinta productos y resumen con `Formatter.currency`, y "Remover" borra de la cookie, actualiza el nanostore y re-navega. `CartCounter` (React, `client:load`, `transition:persist`) lee `itemsInCart` y muestra el badge solo si hay ítems; `PAGAR` sigue inerte. |
 | 404 | `src/pages/404.astro` con `404Layout`: responde 404, muestra "No encontramos esa página." y un enlace al inicio. |
@@ -84,4 +84,4 @@ Tienda de ropa en Astro con render en el servidor sobre Astro DB. Tiene autentic
 
 ## Siguiente paso
 
-Clase 16-19: desplegar a Netlify.
+Clase 16-21: código fuente de la sección.

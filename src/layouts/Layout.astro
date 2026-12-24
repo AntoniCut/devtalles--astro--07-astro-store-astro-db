@@ -36,17 +36,17 @@ interface Props {
 
 
 
-/** - `datos del documento, con sus valores por defecto` */
+/** - `datos del documento, con sus valores por defecto (clase 16-20)` */
 const {
     title = "Astro Store",
-    description = "Tienda de ropa de Astro Store",
-    image = "/images/products/7654393-00-A_2_2000.jpg",
+    description = "Mi tienda",
+    image = `${import.meta.env.PUBLIC_URL}/images/products/7654393-00-A_2_2000.jpg`,
 } = Astro.props;
 
 /** - `url absoluta de la imagen para redes sociales` */
 const absoluteImage = image.startsWith("http")
     ? image
-    : new URL(image, Astro.url).href;
+    : `${import.meta.env.PUBLIC_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 
 ---
 
@@ -63,21 +63,23 @@ const absoluteImage = image.startsWith("http")
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
 
-        <!-- metadatos para buscadores -->
+        <!-- Meta tags (clase 16-20 / gist Klerith) -->
+        <meta name="title" content={title} />
         <meta name="description" content={description} />
 
         <!-- Open Graph / Facebook -->
-        <meta property="og:type" content="website" />
         <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
         <meta property="og:url" content={Astro.url.href} />
+        <meta property="og:description" content={description} />
+        <meta property="og:type" content="website" />
         <meta property="og:image" content={absoluteImage} />
 
         <!-- Twitter -->
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content={absoluteImage} />
+        <meta property="twitter:card" content="summary_large_image" />
+        <meta property="twitter:url" content={Astro.url.href} />
+        <meta property="twitter:title" content={title} />
+        <meta property="twitter:description" content={description} />
+        <meta property="twitter:image" content={absoluteImage} />
 
         <ClientRouter />
     </head>
